@@ -12,7 +12,7 @@ import android.webkit.WebViewClient;
 
 import androidx.webkit.WebViewAssetLoader;
 
-/** Игра лежит в assets и открывается в полноэкранном WebView. Интернет не нужен. */
+/** Игра лежит в assets и открывается в полноэкранном WebView. Интернет нужен только для онлайна. */
 public class MainActivity extends Activity {
     private WebView web;
 
