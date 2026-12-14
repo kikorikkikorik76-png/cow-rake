@@ -10,11 +10,12 @@
 
 ## Онлайн
 
-Два телефона, одно поле, коровы летят навстречу друг другу: поиск соперника или комната по коду, таблица лидеров. Сервер в папке `server/` (Cloudflare Worker и один Durable Object, бесплатного тарифа хватает, секретов нет). Включается один раз:
+Два телефона, одно поле, коровы летят навстречу друг другу: поиск соперника или комната по коду, таблица лидеров. У игры свой сервер в папке `server/` (Cloudflare Worker и один Durable Object, бесплатного тарифа хватает). Выкладывает его GitHub Actions, настроить нужно один раз:
 
-1. [dash.cloudflare.com](https://dash.cloudflare.com) → Workers & Pages → Create application → подключить GitHub → репозиторий `cow-rake`.
-2. Имя проекта `cowrake`, Root directory `server`, Build command пустой, Deploy command `npx wrangler deploy`.
-3. Проверка: https://cowrake.kikorikkikorik76.workers.dev должен показать `{"app":"cow-rake","ready":true}`.
+1. [dash.cloudflare.com](https://dash.cloudflare.com/profile/api-tokens) → API Tokens → Create Token → шаблон «Edit Cloudflare Workers».
+2. Account ID есть на странице Workers & Pages.
+3. В репозитории: Settings → Secrets and variables → Actions → добавить `CLOUDFLARE_API_TOKEN` и `CLOUDFLARE_ACCOUNT_ID`.
+4. Actions → Server → Run workflow. Проверка: https://cowrake.kikorikkikorik76.workers.dev показывает `{"app":"cow-rake","ready":true}`.
 
 Если адрес получился другим, поменяй `SERVER` в `web/cow.html`. Результаты присылает сам телефон, поэтому от читеров защита слабая.
 

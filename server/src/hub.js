@@ -171,6 +171,7 @@ export class Hub {
 
   message(id, msg) {
     const m = this.matches.get(id), live = m && !m.over;
+    if (msg.skin) this.players.get(id).skin = cleanSkin(msg.skin);
     switch (msg.t) {
       case 'ping': return this.to(id, {t: 'pong', online: this.socks.size});
       case 'find': {
