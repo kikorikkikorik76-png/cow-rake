@@ -1,9 +1,14 @@
 package com.cowrake.game;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.view.WindowManager;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -14,7 +19,9 @@ import androidx.webkit.WebViewAssetLoader;
 
 /** Игра лежит в assets и открывается в полноэкранном WebView. Интернет нужен только для онлайна. */
 public class MainActivity extends Activity {
+    private static final int PICK = 1;
     private WebView web;
+    private ValueCallback<Uri[]> picking;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -34,8 +41,31 @@ public class MainActivity extends Activity {
                 return loader.shouldInterceptRequest(request.getUrl());
             }
         });
+        // выбор фото профиля из галереи
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> done, FileChooserParams params) {
+                if (picking != null) picking.onReceiveValue(null);
+                picking = done;
+                try {
+                    startActivityForResult(params.createIntent(), PICK);
+                } catch (ActivityNotFoundException e) {
+                    picking = null;
+                    return false;
+                }
+                return true;
+            }
+        });
         setContentView(web);
         web.loadUrl("https://appassets.androidplatform.net/assets/index.html");
+    }
+
+    @Override
+    protected void onActivityResult(int request, int result, Intent data) {
+        super.onActivityResult(request, result, data);
+        if (request != PICK || picking == null) return;
+        picking.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, data));
+        picking = null;
     }
 
     @Override

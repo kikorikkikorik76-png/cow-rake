@@ -10,6 +10,10 @@ const MAX_MATCH = 15 * 60000;
 const hex = buf => Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, '0')).join('');
 const sha = async s => hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
 const cleanName = s => String(s || '').replace(/[\u0000-\u001f<>&"'`​-‏‪-‮]/g, '').trim().slice(0, 16) || 'Корова';
+/* одинаковые на вид буквы считаются одной, чтобы чужой ник нельзя было подделать */
+const LOOK = {'а':'a','в':'b','е':'e','ё':'e','к':'k','м':'m','н':'h','о':'o','р':'p','с':'c','т':'t','у':'y','х':'x','і':'i'};
+const nickKey = s => [...String(s).toLowerCase()].map(c => LOOK[c] || c).join('').replace(/0/g, 'o');
+const NICK_RE = /^[A-Za-zА-Яа-яЁёІіЎў0-9_.]{3,16}$/;
 const cleanSkin = s => /^[a-z]{1,16}$/.test(s) ? s : 'classic';
 const num = (v, max) => Math.max(0, Math.min(max, Math.floor(+v) || 0));
 
@@ -21,8 +25,12 @@ export class Hub {
     this.matches = new Map();  // id игрока -> матч
     this.rooms = new Map();    // код -> {host, until}
     this.queue = null;         // id ожидающего соперника
+    this.nicks = new Map();    // ключ занятого ника -> id
     ctx.blockConcurrencyWhile(async () => {
-      for (const [k, v] of await this.storage.list({prefix: 'p:'})) this.players.set(k.slice(2), v);
+      for (const [k, v] of await this.storage.list({prefix: 'p:'})) {
+        this.players.set(k.slice(2), v);
+        if (v.reg) this.nicks.set(nickKey(v.name), k.slice(2));
+      }
     });
   }
 
@@ -32,11 +40,11 @@ export class Hub {
     if (url.pathname !== '/ws' || req.headers.get('upgrade') !== 'websocket') return new Response('not found', {status: 404});
     const [client, server] = Object.values(new WebSocketPair());
     server.accept();
-    this.connect(server);
+    this.connect(server, String(req.headers.get('cf-ipcountry') || ''));
     return new Response(null, {status: 101, webSocket: client});
   }
 
-  connect(ws) {
+  connect(ws, cc) {
     let id = null, count = 0, from = Date.now(), chain = Promise.resolve();
     const handle = async data => {
       if (typeof data !== 'string' || data.length > 1500) return ws.close(1009, 'big');
@@ -50,7 +58,7 @@ export class Hub {
         const old = this.socks.get(id);
         this.socks.set(id, ws);
         if (old && old !== ws) { this.send(old, {t: 'replaced'}); try { old.close(4000, 'replaced'); } catch (e) {} }
-        return this.hello(id);
+        return this.hello(id, cc);
       }
       if (this.socks.get(id) === ws) this.message(id, m);
     };
@@ -67,7 +75,10 @@ export class Hub {
     let p = this.players.get(id);
     if (p && p.hash !== hash) return null;
     if (!p) p = {hash, wins: 0, losses: 0, points: 1000, time: 0};
-    p.name = cleanName(m.name);
+    if (!p.reg) {
+      const name = cleanName(m.name);
+      p.name = this.nicks.has(nickKey(name)) ? 'Корова' : name;
+    }
     p.skin = cleanSkin(m.skin);
     const s = m.stats || {};
     p.world = num(s.world, 5); p.far = num(s.far, 10000000); p.level = num(s.level, 9999);
@@ -82,12 +93,26 @@ export class Hub {
   ranked() { return [...this.players].sort((a, b) => b[1].points - a[1].points || b[1].wins - a[1].wins); }
   card(id, rank) {
     const p = this.players.get(id);
-    return {id, name: p.name, skin: p.skin, wins: p.wins, losses: p.losses, points: p.points,
+    return {id, reg: !!p.reg, name: p.name, skin: p.skin, wins: p.wins, losses: p.losses, points: p.points,
       time: p.time, world: p.world, far: p.far, level: p.level, rank: rank || this.ranked().findIndex(x => x[0] === id) + 1};
   }
 
-  hello(id) {
-    this.to(id, {t: 'hello', me: this.card(id), online: this.socks.size});
+  async register(id, raw) {
+    const p = this.players.get(id), name = String(raw || '');
+    const no = m => this.to(id, {t: 'reg', ok: false, m});
+    if (p.reg) return this.to(id, {t: 'reg', ok: true, me: this.card(id)});
+    if (!NICK_RE.test(name)) return no('От 3 до 16 символов: буквы, цифры, _ и точка.');
+    const key = nickKey(name);
+    if (this.nicks.has(key) || /^(bot|бот)/i.test(name)) return no('Этот ник уже занят.');
+    this.nicks.set(key, id);
+    p.name = name;
+    p.reg = true;
+    await this.storage.put('p:' + id, p);
+    this.to(id, {t: 'reg', ok: true, me: this.card(id)});
+  }
+
+  hello(id, cc) {
+    this.to(id, {t: 'hello', me: this.card(id), online: this.socks.size, cc});
     const m = this.matches.get(id);
     if (m && !m.over) {
       clearTimeout(m.away.get(id));
@@ -173,6 +198,7 @@ export class Hub {
     const m = this.matches.get(id), live = m && !m.over;
     if (msg.skin) this.players.get(id).skin = cleanSkin(msg.skin);
     switch (msg.t) {
+      case 'reg': return this.register(id, msg.name);
       case 'ping': return this.to(id, {t: 'pong', online: this.socks.size});
       case 'find': {
         if (live) return this.to(id, this.startMsg(m, id, true));
