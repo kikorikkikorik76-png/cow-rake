@@ -81,7 +81,7 @@ export class Hub {
     }
     p.skin = cleanSkin(m.skin);
     const s = m.stats || {};
-    p.world = num(s.world, 5); p.far = num(s.far, 10000000); p.level = num(s.level, 9999);
+    p.world = num(s.world, 10); p.far = num(s.far, 10000000); p.level = num(s.level, 9999);
     this.players.set(id, p);
     await this.storage.put('p:' + id, p);
     return id;
