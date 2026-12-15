@@ -1,4 +1,4 @@
-name: Build APK
+name: Build
 on:
   push:
     branches: [main]
@@ -18,7 +18,60 @@ jobs:
       - run: gradle assembleDebug --no-daemon
       - run: cp app/build/outputs/apk/debug/app-debug.apk cow-rake.apk
       - uses: actions/upload-artifact@v4
-        with: { name: cow-rake-apk, path: cow-rake.apk }
+        with: { name: apk, path: cow-rake.apk }
+
+  exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: python build_assets.py
+      - run: Copy-Item -Recurse app/src/main/assets desktop/game
+        shell: pwsh
+      - name: Build exe
+        working-directory: desktop
+        run: |
+          npm install
+          npx electron-builder --win portable --publish never
+      - run: Copy-Item desktop/dist/cow-rake.exe cow-rake.exe
+        shell: pwsh
+      - uses: actions/upload-artifact@v4
+        with: { name: exe, path: cow-rake.exe }
+
+  ipa:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 build_assets.py
+      - run: cp -R app/src/main/assets ios/game
+      - name: Build ipa
+        working-directory: ios
+        run: |
+          brew install xcodegen
+          xcodegen generate
+          xcodebuild -project CowRake.xcodeproj -scheme CowRake -sdk iphoneos -configuration Release \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/CowRake.app Payload/
+          zip -qr ../cow-rake.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with: { name: ipa, path: cow-rake.ipa }
+
+  release:
+    needs: [apk, exe, ipa]
+    if: ${{ !cancelled() && needs.apk.result == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: out, merge-multiple: true }
+      - name: Zip
+        run: |
+          cp INSTALL.txt out/ 
+          cd out && zip -q ../cow-rake.zip * && cd .. && unzip -l cow-rake.zip
       - name: Release
         env: { GH_TOKEN: '${{ github.token }}' }
-        run: gh release create "v${GITHUB_RUN_NUMBER}" cow-rake.apk --title "Корова на граблях v${GITHUB_RUN_NUMBER}" --notes "Скачай cow-rake.apk и установи на телефон."
+        run: gh release create "v${GITHUB_RUN_NUMBER}" cow-rake.zip --title "Корова на граблях v${GITHUB_RUN_NUMBER}" --notes "Скачай cow-rake.zip: внутри apk (Android), ipa (iPhone), exe (Windows) и инструкция INSTALL.txt."

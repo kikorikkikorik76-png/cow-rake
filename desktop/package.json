@@ -1,0 +1,16 @@
+{
+  "name": "cow-rake",
+  "productName": "Корова на граблях",
+  "version": "1.0.0",
+  "description": "Корова на граблях",
+  "main": "main.js",
+  "author": "kikorikkikorik76",
+  "devDependencies": { "electron": "33.2.1", "electron-builder": "25.1.8" },
+  "build": {
+    "appId": "com.cowrake.game",
+    "productName": "Корова на граблях",
+    "files": ["main.js", "game/**/*"],
+    "win": { "target": "portable", "artifactName": "cow-rake.exe" },
+    "portable": { "requestExecutionLevel": "user" }
+  }
+}
