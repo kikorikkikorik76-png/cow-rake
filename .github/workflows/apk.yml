@@ -74,4 +74,5 @@ jobs:
           cd out && zip -q ../cow-rake.zip * && cd .. && unzip -l cow-rake.zip
       - name: Release
         env: { GH_TOKEN: '${{ github.token }}' }
-        run: gh release create "v${GITHUB_RUN_NUMBER}" cow-rake.zip --title "Корова на граблях v${GITHUB_RUN_NUMBER}" --notes "Скачай cow-rake.zip: внутри apk (Android), ipa (iPhone), exe (Windows) и инструкция INSTALL.txt."
+        run: |
+          gh release create "v${GITHUB_RUN_NUMBER}" cow-rake.zip --title "Корова на граблях v${GITHUB_RUN_NUMBER}" --notes "Скачай cow-rake.zip. Внутри apk для Android, ipa для iPhone, exe для Windows и инструкция INSTALL.txt."
