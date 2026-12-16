@@ -111,6 +111,20 @@ export class Hub {
     this.to(id, {t: 'reg', ok: true, me: this.card(id)});
   }
 
+  async rename(id, raw) {
+    const p = this.players.get(id), name = String(raw || '');
+    const no = m => this.to(id, {t: 'reg', ok: false, m});
+    if (!p || !p.reg) return no('Сначала займи ник.');
+    if (!NICK_RE.test(name)) return no('От 3 до 16 символов: буквы, цифры, _ и точка.');
+    const key = nickKey(name), owner = this.nicks.get(key);
+    if ((owner && owner !== id) || /^(bot|бот)/i.test(name)) return no('Этот ник уже занят.');
+    this.nicks.delete(nickKey(p.name));
+    this.nicks.set(key, id);
+    p.name = name;
+    await this.storage.put('p:' + id, p);
+    this.to(id, {t: 'reg', ok: true, me: this.card(id)});
+  }
+
   hello(id, cc) {
     this.to(id, {t: 'hello', me: this.card(id), online: this.socks.size, cc});
     const m = this.matches.get(id);
@@ -199,6 +213,7 @@ export class Hub {
     if (msg.skin) this.players.get(id).skin = cleanSkin(msg.skin);
     switch (msg.t) {
       case 'reg': return this.register(id, msg.name);
+      case 'ren': return this.rename(id, msg.name);
       case 'ping': return this.to(id, {t: 'pong', online: this.socks.size});
       case 'find': {
         if (live) return this.to(id, this.startMsg(m, id, true));
