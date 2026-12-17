@@ -126,6 +126,7 @@ button.me img{display:block;width:100%;height:100%;object-fit:cover}
 .pick{display:block;text-align:center;font:400 12px var(--display);background:var(--panel);border:3px solid var(--gold);border-radius:12px;padding:10px;margin:8px 0;cursor:pointer;pointer-events:auto}
 .pname{text-align:center;font:400 24px var(--display);color:var(--gold);margin:6px 0;overflow-wrap:anywhere}
 .sheet[data-k=profile] .field{width:100%;box-sizing:border-box;pointer-events:auto}
+.live{text-align:center;background:#0004;border-radius:12px;padding:8px}.live b{font:400 13px var(--display);color:var(--gold)}.live p{font-size:12px;margin:4px 0}.live span{font-size:11px;color:#9cff7a;animation:blink 1.4s infinite}@keyframes blink{50%{opacity:.35}}
 .duel{position:relative;height:22px;margin-top:6px;background:#22232b;border:3px solid #14161c;border-radius:12px}
 .duel b{position:absolute;top:-3px;transform:translateX(-50%);font-size:17px;line-height:22px}
 /* ферма: доски, солома, коровьи пятна */
@@ -179,43 +180,43 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b-a);
 /* ---------- сохранение ---------- */
 /* десять локаций: декорации, злодей, живность, преграды, батут */
 const LOCS=[
- {name:'Обычный мир',sky:0x8fd3ff,fog:0xbfe6ff,ground:['#74bd48','#67ad3e','#86cc55'],villain:'farmer',who:'Фермер',
+ {name:'Обычный мир',amb:{c:[0x6fae2c,0xc9d94a,0xe0a030],fall:1.3,dx:1.5,size:.45,op:.85},ev:'wind',pats:['slalom','hoops','corridor'],sky:0x8fd3ff,fog:0xbfe6ff,ground:['#74bd48','#67ad3e','#86cc55'],villain:'farmer',who:'Фермер',
   props:['barn','tree_pine','windmill','tree_oak','haystack','scarecrow','tractor','fence'],
   critter:{n:'chicken',coins:25,say:'КО-КО! +25'},obst:[['windmill',9,0,1.6],['balloon',5,1,1.7]],pad:{n:'haystack',h:2.4,say:'ПРУЖИНКА!'},
   perk:'Куры дают монеты, стога пружинят.'},
- {name:'Пустыня',sky:0xffc98a,fog:0xffdcae,ground:['#e3b766','#d6a552','#f0c97c'],villain:'sheriff',who:'Ковбой',
+ {name:'Пустыня',amb:{c:[0xe8c070,0xd6a552,0xf5dfa0],fall:.4,dx:6,size:.3,op:.7},ev:'sand',pats:['corridor','slalom','hoops'],sky:0xffc98a,fog:0xffdcae,ground:['#e3b766','#d6a552','#f0c97c'],villain:'sheriff',who:'Ковбой',
   props:['cactus','office','cactus','rock_large','cactus','tumble'],
   critter:{n:'snake',coins:60,bad:true,say:'УКУС! МИНУС ТОПЛИВО'},obst:[['cactus',8,0,1.3],['cactus',6,0,1.1]],pad:{n:'tumble',h:2.6,say:'ПЕРЕКАТИ-ПОЛЕ!'},
   perk:'Змеи кусают и сливают топливо, но в бочке ты их сносишь за 60 монет. Перекати-поле подбрасывает.'},
- {name:'Тюряга',sky:0x6d7785,fog:0x8a93a0,ground:['#8b8f96','#7c8088','#9a9ea5'],villain:'warden',who:'Начальник тюряги',
+ {name:'Тюряга',amb:{c:[0x9aa0a8,0xc8ccd2],fall:.3,dx:.6,size:.22,op:.6},ev:'alarm',pats:['ceiling','corridor','slalom'],sky:0x6d7785,fog:0x8a93a0,ground:['#8b8f96','#7c8088','#9a9ea5'],villain:'warden',who:'Начальник тюряги',
   props:['celldoor','toilet','cruiser','fence','celldoor'],
   critter:{n:'rat',coins:40,say:'КРЫСА! +40'},obst:[['celldoor',8,0,1.8],['cruiser',3,0,1.5]],pad:{n:'toilet',h:2.4,say:'СМЫВ! ПОДБРОСИЛО'},
   perk:'Крысы дают 40 монет, унитазы подбрасывают. Решётки и мигалки сбивают.'},
- {name:'Снегопад',snow:1,drain:500,fireEvery:100,stormK:1,sky:0xcfe3f5,fog:0xe6f1fb,ground:['#f2f8ff','#e1eef8','#ffffff'],villain:'snowman',who:'Снеговик',
+ {name:'Снегопад',amb:{c:[0xffffff],fall:4,dx:.8,size:.35,op:.5},pats:['slalom','corridor'],snow:1,drain:500,fireEvery:100,stormK:1,sky:0xcfe3f5,fog:0xe6f1fb,ground:['#f2f8ff','#e1eef8','#ffffff'],villain:'snowman',who:'Снеговик',
   props:['snowtree','igloo','snowtree','iceberg','snowtree','igloo'],
   critter:{n:'hare',coins:35,say:'ЗАЙКА! +35'},obst:[['icicle',4,0,8.6,1],['iceberg',6,0,2.2]],pad:null,
   perk:'Тепло убывает: за 500 м корова замерзает. Костры раз в 100 м, огненные кольца дают +25. Сосульки замедляют, метель тоже.'},
- {name:'Россия',snow:1,drain:480,fireEvery:100,stormK:1.2,sky:0xc3ccd8,fog:0xdde3ea,ground:['#e9eef3','#d7dee6','#f7f9fb'],villain:'bear',who:'Медведь',
+ {name:'Россия',amb:{c:[0xffffff],fall:4,dx:.8,size:.35,op:.5},pats:['slalom','corridor'],snow:1,drain:480,fireEvery:100,stormK:1.2,sky:0xc3ccd8,fog:0xdde3ea,ground:['#e9eef3','#d7dee6','#f7f9fb'],villain:'bear',who:'Медведь',
   props:['barn','snowtree','fence','tractor','snowtree','haystack'],
   critter:{n:'hare',coins:45,say:'ЗАЙКА В ВАЛЕНКАХ! +45'},obst:[['icicle',4.5,0,8.6,1],['barn',6,0,2.6]],pad:null,
   perk:'Избы, тракторы, косолапый на дороге. Тепло уходит быстрее, метели чаще.'},
- {name:'Гренландия',snow:1,drain:450,fireEvery:100,stormK:1.3,sky:0xa9d6ee,fog:0xd2ecf8,ground:['#dff3ff','#c9e8f8','#f2fbff'],villain:'snowman',who:'Ледяной великан',
+ {name:'Гренландия',amb:{c:[0xffffff],fall:4,dx:.8,size:.35,op:.5},pats:['slalom','corridor'],snow:1,drain:450,fireEvery:100,stormK:1.3,sky:0xa9d6ee,fog:0xd2ecf8,ground:['#dff3ff','#c9e8f8','#f2fbff'],villain:'snowman',who:'Ледяной великан',
   props:['iceberg','igloo','iceberg','snowtree','iceberg'],
   critter:{n:'penguin',coins:50,say:'ПИНГВИН! +50'},obst:[['icicle',5,0,8.6,1],['iceberg',7,0,2.6]],pad:null,
   perk:'Айсберги и иглу. Тепло уходит ещё быстрее.'},
- {name:'Антарктида',snow:1,drain:420,fireEvery:100,stormK:1.5,sky:0x9ec2e0,fog:0xcfe2f1,ground:['#eaf4fb','#d3e6f3','#ffffff'],villain:'bear',who:'Белый медведь',
+ {name:'Антарктида',amb:{c:[0xffffff],fall:4,dx:.8,size:.35,op:.5},pats:['slalom','corridor'],snow:1,drain:420,fireEvery:100,stormK:1.5,sky:0x9ec2e0,fog:0xcfe2f1,ground:['#eaf4fb','#d3e6f3','#ffffff'],villain:'bear',who:'Белый медведь',
   props:['iceberg','igloo','iceberg','iceberg'],
   critter:{n:'penguin',coins:60,say:'ПИНГВИН! +60'},obst:[['icicle',5.5,0,8.6,1],['iceberg',8,0,2.8]],pad:null,
   perk:'Метели налетают часто, тепло тает быстро.'},
- {name:'Северный полюс',snow:1,drain:400,fireEvery:110,stormK:1.7,sky:0x34457a,fog:0x5a6ea8,ground:['#dbe7ff','#c4d4f5','#f0f5ff'],villain:'snowman',who:'Ледяной король',
+ {name:'Северный полюс',amb:{c:[0xffffff],fall:4,dx:.8,size:.35,op:.5},pats:['slalom','corridor'],snow:1,drain:400,fireEvery:110,stormK:1.7,sky:0x34457a,fog:0x5a6ea8,ground:['#dbe7ff','#c4d4f5','#f0f5ff'],villain:'snowman',who:'Ледяной король',
   props:['snowtree','igloo','iceberg','snowtree','iceberg'],
   critter:{n:'penguin',coins:80,say:'ПИНГВИН! +80'},obst:[['icicle',6,0,8.6,1],['iceberg',9,0,3]],pad:null,
   perk:'Самая суровая: костры реже, метели почти без перерыва.'},
- {name:'Бургерная',sky:0xffd36b,fog:0xffe4a4,ground:['#c9813a','#b06d2c','#e29a4e'],villain:'burgerman',who:'Ходячий бургер',
+ {name:'Бургерная',amb:{c:[0xf2d9a0,0xc98a3a,0xe8382b],fall:2,dx:.8,size:.3,op:.8},ev:'feast',pats:['slalom','ceiling','hoops'],sky:0xffd36b,fog:0xffe4a4,ground:['#c9813a','#b06d2c','#e29a4e'],villain:'burgerman',who:'Ходячий бургер',
   props:['burger','fries','donut','hotdog','burger'],
   critter:{n:'hotdog',coins:30,fuel:2,say:'ХОТ-ДОГ! +ТОПЛИВО'},obst:[['fries',8,0,1.7],['donut',2.4,1,1.6]],pad:{n:'donut',h:1.6,say:'ПОНЧИК-БАТУТ!'},
   perk:'Хот-доги доливают топливо, пончики пружинят.'},
- {name:'Цирк',sky:0xffa8dc,fog:0xffd0ec,ground:['#d84a5e','#c53a4f','#ffd54a'],villain:'clownman',who:'Злой клоун',
+ {name:'Цирк',amb:{c:[0xff3a3a,0x3a9bff,0xffd23a,0x3ad83a,0xff5fa0],fall:2.6,dx:1.2,size:.5,op:.95},ev:'salute',hoopC:0xff5fa0,pats:['hoops','ceiling','corridor','slalom'],sky:0xffa8dc,fog:0xffd0ec,ground:['#d84a5e','#c53a4f','#ffd54a'],villain:'clownman',who:'Злой клоун',
   props:['tent','cballoon','tent','cball','cballoon','cracker'],
   critter:{n:'cracker',coins:70,say:'ХЛОПУШКА! +70'},obst:[['tent',7,0,2.6],['cballoon',4.5,1,1.8]],pad:{n:'cball',h:2.4,say:'ШАРИК-БАТУТ!'},
   perk:'Бесконечная! Хлопушки дают 70 монет, большие шарики пружинят. Шатры и связки шаров сбивают. Каждые 500 м награда.'}];
@@ -325,6 +326,8 @@ const CIRC={
     mesh(fl,new T.ConeGeometry(h*.34,h*.95,8),0xff5a14,0,h*.45,0);mesh(fl,new T.ConeGeometry(h*.22,h*.75,8),0xffa020,0,h*.4,0);mesh(fl,new T.ConeGeometry(h*.11,h*.5,8),0xffe14a,0,h*.3,0);
     g.add(new T.Mesh(new T.SphereGeometry(h*.9,12,8),new T.MeshBasicMaterial({color:0xff8a1e,transparent:true,opacity:.22,depthWrite:false})));g.children[g.children.length-1].position.y=h*.6;
     g.userData.fl=fl;return g;},
+  hoop(h,c){const g=new T.Group(),m=new T.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.6});
+    mesh(g,new T.TorusGeometry(h*.5,h*.07,8,28),m,0,0,0);mesh(g,new T.TorusGeometry(h*.5,h*.025,6,28),0xffffff,0,0,0);return g;},
   fring(h){const g=new T.Group(),m=new T.MeshStandardMaterial({color:0xff7a1a,emissive:0xff4a00,emissiveIntensity:1});
     mesh(g,new T.TorusGeometry(h*.5,h*.09,8,28),m,0,0,0);mesh(g,new T.TorusGeometry(h*.4,h*.04,6,24),0xffe14a,0,0,0);
     for(let i=0;i<10;i++){const a=i/10*Math.PI*2,c=mesh(g,new T.ConeGeometry(h*.07,h*.22,6),i%2?0xffa020:0xff5a14,Math.cos(a)*h*.58,Math.sin(a)*h*.58,0);c.rotation.z=a-Math.PI/2;}
@@ -386,10 +389,15 @@ function bearman(h){
   g.userData={walk:()=>walking=true,idle:()=>walking=false,tick(t){legs.forEach((l,i)=>l.rotation.x=walking?Math.sin(t*8+i*Math.PI)*.6:0);arms.forEach((a,i)=>a.rotation.z=Math.sin(t*4+i*3)*.4);}};
   g.traverse(o=>{if(o.isMesh)o.castShadow=true;});return g;
 }
+function setAmb(){
+  if(!snowFx||!W.amb)return;const c=snowFx.geometry.attributes.color,tmp=new T.Color();
+  for(let i=0;i<c.count;i++){tmp.set(W.amb.c[i%W.amb.c.length]);c.setXYZ(i,tmp.r,tmp.g,tmp.b);}
+  c.needsUpdate=true;snowFx.material.size=W.amb.size;
+}
 function snowInit(){
   iceCube=new T.Mesh(new T.BoxGeometry(3.4,3,4.6),new T.MeshStandardMaterial({color:0x9fe3ff,transparent:true,opacity:.55,roughness:.1,emissive:0x1a5a7a}));iceCube.visible=false;scene.add(iceCube);
   const n=420,pos=new Float32Array(n*3);for(let i=0;i<n;i++){pos[i*3]=rnd(-14,14);pos[i*3+1]=rnd(0,16);pos[i*3+2]=rnd(-26,6);}
-  snowFx=new T.Points(new T.BufferGeometry().setAttribute('position',new T.BufferAttribute(pos,3)),new T.PointsMaterial({color:0xffffff,size:.35,transparent:true,opacity:.9,depthWrite:false}));
+  const col=new Float32Array(n*3);snowFx=new T.Points(new T.BufferGeometry().setAttribute('position',new T.BufferAttribute(pos,3)).setAttribute('color',new T.BufferAttribute(col,3)),new T.PointsMaterial({color:0xffffff,vertexColors:true,size:.35,transparent:true,opacity:.9,depthWrite:false}));
   snowFx.frustumCulled=false;snowFx.visible=false;scene.add(snowFx);
 }
 function clownman(h){
@@ -678,13 +686,15 @@ function profilePage(){
 let tab='home';
 function topPage(){
   if(!N.ws&&!N.off&&!N.err){setTimeout(connect);}
-  if(!N.ok)return['Топ игроков',N.err&&N.err!=='down'?item('Нет связи',esc(N.err),btn('net:retry','ЕЩЁ РАЗ','green')):N.tries||N.err?item('Сервер не отвечает','Топ работает в приложении (APK) с интернетом.',btn('net:retry','ЕЩЁ РАЗ','green')):'<p style="text-align:center">Подключаюсь к серверу…</p>'];
-  if(!N.top){if(!N.topAsked){N.topAsked=true;netSend({t:'top'});}return['Топ игроков','<p style="text-align:center">Загружаю…</p>'];}
-  const medal=['🥇','🥈','🥉'];
-  return['Топ игроков','<p style="text-align:center">Лучшие коровы по рейтингу. Всего игроков: '+N.top.total+'</p>'+
-    N.top.list.map(p=>item((medal[p.rank-1]||p.rank+'.')+' '+esc(p.name)+(p.id===S.uid?' (ты)':''),p.points+' очков · побед '+p.wins+' · дальше всего '+p.far+' м')).join('')+
-    (N.top.me&&N.top.me.rank>N.top.list.length?item('Ты: место '+N.top.me.rank,N.top.me.points+' очков'):'')];
+  const head='<div class="live"><b>🏆 ПОБЕДЫ В БАТЛЕ</b><p>Считаются только бои с живыми игроками. Бои с ботами не считаются.</p><span>● обновляется в реальном времени</span></div>';
+  if(!N.ok)return['Топ игроков',head+(N.err&&N.err!=='down'?item('Нет связи',esc(N.err),btn('net:retry','ЕЩЁ РАЗ','green')):N.tries||N.err?item('Сервер не отвечает','Топ работает в приложении (APK) с интернетом.',btn('net:retry','ЕЩЁ РАЗ','green')):'<p style="text-align:center">Подключаюсь к серверу…</p>')];
+  if(!N.top){if(!N.topAsked){N.topAsked=true;netSend({t:'top'});}return['Топ игроков',head+'<p style="text-align:center">Загружаю…</p>'];}
+  const medal=['🥇','🥈','🥉'],me=N.top.me,inList=N.top.list.some(p=>p.id===S.uid);
+  return['Топ игроков',head+
+    (N.top.list.length?N.top.list.map(p=>item((medal[p.rank-1]||p.rank+'.')+' '+esc(p.name)+(p.id===S.uid?' (ты)':''),'Побед в батле: '+p.wins+' · поражений: '+p.losses)).join(''):'<p style="text-align:center">Пока никто не выиграл. Стань первым!</p>')+
+    (!inList&&me?item('Ты'+(me.rank?': место '+me.rank:''),'Побед в батле: '+me.wins+' · поражений: '+me.losses):'')];
 }
+setInterval(()=>{if(state==='page'&&tab==='top'&&N.ok)netSend({t:'top'});},4000);
 const PAGES={
   top:topPage,
   profile:profilePage,
@@ -810,7 +820,7 @@ function pull(x,p){A.x=clamp(x,-1,1);A.p=clamp(p,0,1);hero.position.set(A.x*1.4,
 /* ---------- полёт ---------- */
 let things=[];
 function put(o,type,x,y,d,extra){scene.add(o);const t=Object.assign({o,type,x,y,d},extra);o.position.set(x,y,G.d-d);things.push(t);return t;}
-function clearRun(){things.forEach(t=>scene.remove(t.o));things=[];if(iceCube)iceCube.visible=false;if(snowFx)snowFx.visible=false;}
+function clearRun(){things.forEach(t=>scene.remove(t.o));things=[];scene.fog.near=50;scene.fog.far=130;if(iceCube)iceCube.visible=false;if(snowFx)snowFx.visible=false;}
 /* плюшки: значок, название, цвет пузыря */
 const BON={goldchick:['🐔','золотая курица',0xffc21a],thermal:['♨️','тёплый поток',0xff8a3a],flask:['🧃','фляга',0x3ab8ff],tornado:['🌪️','смерч',0xd8b060],
   key:['🗝️','ключи',0xffe13a],file:['🎂','торт с напильником',0xff9fc0],hole:['🕳️','чёрная дыра',0x7a2aff],ring:['💫','кольцо разгона',0x2affee],
@@ -883,6 +893,7 @@ function chunk(d){
   if(G.n%2===0){const k=critter(c.n);put(k.o,'critter',lane(),rr(1,9),d+12,{k});}
   if(W.snow&&!B){while(G.nextFire<d+28){put(CIRC.campfire(2.4),'fire',rr(-5,5),0,G.nextFire,{});G.nextFire+=W.fireEvery;}
     if(rng()<.4)put(CIRC.fring(5),'fring',lane(),rr(3.5,8),d+16,{});}
+  if(!B&&W.pats&&rng()<.3*hard)pattern(W.pats[Math.floor(rng()*W.pats.length)],d,rr,lane);
   if(!B&&G.gold&&!G.goldPut&&d>=120){G.goldPut=true;put(CIRC.gchest(2.2),'gchest',lane(),rr(2,7),d+14,{});}
   if(G.n%8===6){const g=new T.Group();for(const dx of[-.3,.3]){const h=make('hay',.8);h.position.set(dx,dx,0);g.add(h);}put(g,'fuel',lane(),rr(2,8),d+8);}
   if(!B&&G.n%3===0){const id=EXTRA[W.i][Math.floor(G.n/3)%2];put(bonus3d(id),'bonus',lane(),rr(2,8),d+22,{id});}
@@ -907,6 +918,24 @@ function flightMoo(){
   const up=Math.random()<.5;G.kick=up?18:-18;flash(up?'МУУУ! ⬆ ВВЕРХ':'МУУУ! ⬇ ВНИЗ');
   burst(G.x,G.y,0,up?0x9ccc3c:0xffffff,14,8);
 }
+function startEv(){
+  const k=W.ev;G.evKind=k;G.evCd=rnd(18,30);
+  if(k==='wind'){G.evT=rnd(4,6);G.evDir=Math.random()<.5?-1:1;flash('💨 ПОРЫВ ВЕТРА!');}
+  else if(k==='sand'){G.evT=rnd(5,7);G.evDir=Math.random()<.5?-1:1;flash('🏜️ ПЕСЧАНАЯ БУРЯ!');}
+  else if(k==='alarm'){G.evT=rnd(5,7);flash('🚨 ТРЕВОГА! ОХРАНА ЛОВИТ');sfx(900,.5,'square',.15,500);}
+  else if(k==='feast'){G.evT=.1;G.x2=Math.max(G.x2||0,8);flash('🍔 БУРГЕРНЫЙ ПИР! МОНЕТЫ x2');}
+  else if(k==='salute'){G.evT=.1;flash('🎆 САЛЮТ! МОНЕТЫ ДОЖДЁМ');for(let i=0;i<10;i++)put(make('coin',.9),'coin',clamp(G.x+rnd(-5,5),-8,8),rnd(2,9),G.d+18+i*2.5);}
+}
+/* узоры из препятствий: у каждой локации свой набор */
+function pattern(k,d,rr,lane){
+  const gr=W.obst.find(o=>!o[2]&&!o[4])||['mine',2.6,0,1.6],ar=W.obst.find(o=>o[2])||['mine',2.6,1,1.6];
+  if(k==='slalom'){const[n,h,,w]=gr;for(let i=0;i<4;i++)put(make(n,h),'solid',(i%2?4.5:-4.5)+rr(-1,1),0,d+14+i*12,{w,h});}
+  else if(k==='corridor'){const[n,h,,w]=gr,cy=rr(1.5,5);for(let i=0;i<5;i++)for(const sx of[-1,1])put(make(n,h),'solid',sx*5.8,0,d+14+i*6,{w,h});
+    for(let i=0;i<8;i++)put(make('coin',.9),'coin',0,cy,d+14+i*3.5);}
+  else if(k==='ceiling'){const[n,h,,w]=ar;for(let x=-8;x<=8;x+=3.4){const g=new T.Group(),m=make(n,h);m.position.y=-h/2;g.add(m);put(g,'solid',x,rr(8.5,10.5),d+16,{w:Math.max(w,1.8),h:h/2,air:true});}
+    for(let i=0;i<5;i++)put(make('coin',.9),'coin',rr(-6,6),2.5,d+14+i*3);}
+  else if(k==='hoops'){const x0=lane(),y0=rr(3,8);for(let i=0;i<3;i++)put(CIRC.hoop(4.6,W.hoopC||0xffd23a),'hoop',clamp(x0+i*1.6,-7,7),clamp(y0+Math.sin(i)*2,2,10),d+14+i*9,{});}
+}
 function launch(){
   if(A.p<.25||(B&&B.net&&!B.live)){pull(0,0);return;}
   const perfect=A.p>.9&&Math.abs(A.x)<.18,me=R();
@@ -917,7 +946,7 @@ function launch(){
   if(B){G.next=1e9;arenaField();put(baseObj(0x3ab8ff),'base',0,0,W.goal);}
   else{while(G.next<150){chunk(G.next);G.next+=28;}
     if(!W.endless){const pg=portal();put(pg,'portal',0,5,W.goal);}}
-  if(W.snow&&!iceCube)snowInit();if(iceCube)iceCube.visible=false;
+  if(!iceCube)snowInit();if(iceCube)iceCube.visible=false;setAmb();
   state='run';$('timer').hidden=!B;anim(mixer,M.cow,'Run');hero.position.z=0;
   flightUI();
   if(perfect){flash('ИДЕАЛЬНЫЙ ВЫСТРЕЛ! +100');if(!B)prog('perfect',1);sfx(700,.4,'triangle',.2,1500);}else flash('ПОЛЕТЕЛА!');
@@ -1112,7 +1141,7 @@ function onlinePage(){
     item('Позвать друга','Создай комнату и скинь код',btn('net:create','СОЗДАТЬ','green'))+
     item('Войти по коду','<input id="code" class="field" maxlength="5" autocapitalize="characters" autocomplete="off" placeholder="КОД">',btn('net:join','ВОЙТИ'))+
     item('Твой ник',esc(S.nick)+(S.reg?'':' (не зарегистрирован)'),btn('p:profile',S.reg?'ПРОФИЛЬ':'ЗАНЯТЬ НИК'))+
-    item('Рейтинг: '+me.points+' очков','Место '+me.rank+' · побед '+me.wins+' · поражений '+me.losses,btn('net:top','ТОП'))];
+    item('Побед в батле: '+me.wins,'Место '+me.rank+' · поражений '+me.losses,btn('p:top','ТОП'))];
 }
 /* где соперник на поле: d считается от его базы */
 function opp(){
@@ -1477,7 +1506,7 @@ function frame(now){
     }else{G.v-=dt*(14+G.v*.5);G.vy=0;if(Math.random()<.6)burst(G.x,.2,.6,0x9a7444,1,4);}
     G.v=clamp(G.v,0,70);
     G.vx+=(ix*11-G.vx)*(1-Math.exp(-dt*5));
-    G.x=clamp(G.x+G.vx*dt,-8.5,8.5);G.y=clamp(G.y+G.vy*dt,.8,12.5);const dd=G.v*dt*(G.slow>0?.5:1)*(G.storm>0?.5:1);G.d+=dd;
+    G.x=clamp(G.x+G.vx*dt,-8.5,8.5);G.y=clamp(G.y+G.vy*dt,.8,12.5);const dd=G.v*dt*(G.slow>0?.5:1)*(G.storm>0?.5:1)*(G.evT>0&&G.evKind==='sand'?.85:1);G.d+=dd;
     if(W.snow&&!G.dead){G.warm-=dd*100/W.drain;G.stormCd-=dt;
       if(G.storm>0)G.storm-=dt;else if(G.stormCd<=0){G.storm=rnd(6,10);G.stormCd=rnd(20,34)/W.stormK;flash('❄️ МЕТЕЛЬ! СКОРОСТЬ x0.5');}
       if(G.warm<=0){G.warm=0;G.frozen=true;G.dead=true;G.safe=9;G.fuel=0;G.vy=0;G.v*=.5;flash('ЗАМЁРЗЛА!');sfx(300,1,'sine',.15,80);buzz(300);}
@@ -1494,6 +1523,9 @@ function frame(now){
     if(G.mooCd>0)G.mooCd-=dt;
     const mb=$('mooB');if(mb){const cd=Math.ceil(G.mooCd),txt=cd>0?'МУУ '+cd:'МУУУ';if(mb.textContent!==txt){mb.textContent=txt;mb.disabled=cd>0;}}
     if(W.endless&&!B&&G.d>=G.mile){const gem=G.mile%2000===0;if(gem)S.gems++;else G.coins+=250;save();flash(G.mile+' М! '+(gem?'+1 💎':'+250 МОНЕТ'));G.mile+=500;sfx(880,.5,'triangle',.2,1760);}
+    if(W.ev&&!B&&!G.dead){G.evCd=(G.evCd===undefined?rnd(10,16):G.evCd)-dt;
+      if(G.evCd<=0&&!(G.evT>0))startEv();
+      if(G.evT>0){G.evT-=dt;if(G.evKind==='wind')G.x=clamp(G.x+G.evDir*5*dt,-8.5,8.5);else if(G.evKind==='sand')G.x=clamp(G.x+G.evDir*3*dt,-8.5,8.5);}}
     while(G.next<G.d+120&&G.next<W.goal-30){chunk(G.next);G.next+=28;}
     for(let i=things.length-1;i>=0;i--){
       const t=things[i],o=t.o,pz=o.position.z,nz=G.d-t.d,dx=G.x-o.position.x,dy=G.y-o.position.y;
@@ -1501,6 +1533,7 @@ function frame(now){
       const cross=pz<0&&nz>=0,near=Math.abs(nz)<1.2;
       if(t.k){t.k.tick(clock,dt);o.position.x+=Math.sin(clock*3+t.d)*dt*2;}
       if(t.move)o.position.x+=Math.sin(clock*1.5+t.d)*dt*4;
+      if(G.evT>0&&G.evKind==='alarm'&&(t.type==='solid'||t.type==='giant')&&!t.ice&&nz<0&&nz>-60)o.position.x+=Math.sign(G.x-o.position.x)*2.5*dt;
       if(t.type==='coin'){o.rotation.y+=dt*5;if(G.mag>0&&nz>-22&&!t.got){const q=1-Math.exp(-dt*6);o.position.x+=(G.x-o.position.x)*q;o.position.y+=(G.y-o.position.y)*q;}
         if(cross&&Math.hypot(dx,dy)<(G.mag>0?4:2)){G.coins+=Math.ceil(2*mult())*(G.x2>0?2:1);gone=true;coinSnd();}}
       else if(t.type==='bonus'){o.rotation.z=Math.sin(clock*4+t.d)*.15;o.scale.setScalar(1+Math.sin(clock*6+t.d)*.08);if(cross&&Math.hypot(dx,dy)<2.3&&!G.dead){take(t.id);burst(o.position.x,o.position.y,0,BON[t.id][2],20,9);gone=true;}}
@@ -1522,6 +1555,8 @@ function frame(now){
         if(cross&&Math.abs(dx)<3.2&&G.y<5.5&&!G.dead){G.warm=100;G.cold=false;gone=true;burst(o.position.x,1.5,0,0xff8a1e,40,12);flash('🔥 КОСТЁР! ТЕПЛО 100%');sfx(260,.5,'triangle',.2,900);}}
       else if(t.type==='fring'){o.rotation.z+=dt*1.5;
         if(cross&&Math.hypot(dx,dy)<2.6&&!G.dead){G.warm=Math.min(100,G.warm+25);G.coins+=15;gone=true;burst(o.position.x,o.position.y,0,0xffa030,30,12);flash('🔥 КОЛЬЦО! +25 ТЕПЛА');sfx(500,.4,'triangle',.2,1400);}}
+      else if(t.type==='hoop'){o.rotation.z+=dt*1.2;
+        if(cross&&Math.hypot(dx,dy)<2.6&&!G.dead){G.coins+=30;G.v+=2;gone=true;burst(o.position.x,o.position.y,0,0xffd23a,24,10);flash('ОБРУЧ! +30');sfx(700,.3,'triangle',.2,1500);}}
       else if(t.type==='gchest'){o.rotation.y+=dt*2.5;if(cross&&Math.hypot(dx,dy)<2.8&&!G.dead){pirateToken();gone=true;}}
       else if(t.type==='stack'){
         if(near&&!G.dead&&Math.abs(dx)<2&&G.y<2.8){G.y=2.8;G.vy=9;G.v=Math.max(G.v+(W.pad.boost||4),16);G.skid=false;flash(W.pad.say);sfx(200,.35,'square',.18,900);}
@@ -1542,9 +1577,10 @@ function frame(now){
       fb.firstChild.style.width=Math.max(0,G.fuel/G.max*100)+'%';fb.lastChild.textContent=G.fuel>0?'⛽ '+Math.ceil(G.fuel*10):'НЕТ ТОПЛИВА';
       const wb=$('wb');if(wb){wb.firstChild.style.width=Math.max(0,G.warm)+'%';wb.firstChild.style.background=G.warm<25?'#4aa8ff':'#ff6a2a';wb.lastChild.textContent='🔥 ТЕПЛО '+Math.ceil(Math.max(0,G.warm))+(G.storm>0?' · ❄️ МЕТЕЛЬ':'');}
       if(iceCube){iceCube.visible=!!G.frozen;if(G.frozen){iceCube.position.set(hero.position.x,hero.position.y+.4,0);iceCube.scale.setScalar(1);}}
-      if(snowFx){const on=!!W.snow&&(G.storm>0||W.i===3);snowFx.visible=on;
-        if(on){const a=snowFx.geometry.attributes.position.array;for(let i=0;i<a.length;i+=3){a[i+1]-=dt*(G.storm>0?9:4);a[i]+=Math.sin(clock+i)*dt*.8;if(a[i+1]<0)a[i+1]+=16;}
-          snowFx.geometry.attributes.position.needsUpdate=true;snowFx.position.set(camera.position.x,0,camera.position.z-10);snowFx.material.opacity=G.storm>0?.95:.5;}}
+      if(snowFx&&W.amb){snowFx.visible=true;const am=W.amb,st=W.snow&&G.storm>0,wx=G.evT>0&&(G.evKind==='wind'||G.evKind==='sand')?G.evDir*7:0,a=snowFx.geometry.attributes.position.array;
+        for(let i=0;i<a.length;i+=3){a[i+1]-=dt*am.fall*(st?2.2:1);a[i]+=(Math.sin(clock+i)*am.dx+wx)*dt;if(a[i+1]<0)a[i+1]+=16;if(a[i]>14)a[i]-=28;else if(a[i]<-14)a[i]+=28;}
+        snowFx.geometry.attributes.position.needsUpdate=true;snowFx.position.set(camera.position.x,0,camera.position.z-10);snowFx.material.opacity=st?.95:am.op;}
+      scene.fog.near+=((G.evT>0&&G.evKind==='sand'?20:50)-scene.fog.near)*Math.min(1,dt*3);scene.fog.far+=((G.evT>0&&G.evKind==='sand'?60:130)-scene.fog.far)*Math.min(1,dt*3);
       const kmh=Math.round(G.v*4.5);if($('kmh')){$('kmh').textContent=kmh;$('needle').setAttribute('transform','rotate('+(-135+Math.min(270,kmh*1.3))+' 60 60)');}
       const p=hero.position.clone();p.y+=1.7;p.project(camera);const dl=$('dist');
       dl.textContent=Math.floor(G.d)+' м';dl.style.left=(p.x+1)/2*root.clientWidth+'px';dl.style.top=(1-p.y)/2*root.clientHeight+'px';

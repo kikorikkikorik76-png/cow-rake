@@ -25,6 +25,8 @@ export class Hub {
     this.matches = new Map();  // id игрока -> матч
     this.rooms = new Map();    // код -> {host, until}
     this.queue = null;         // id ожидающего соперника
+    this.subs = new Set();     // кто смотрит топ
+    this.pushT = null;
     this.nicks = new Map();    // ключ занятого ника -> id
     ctx.blockConcurrencyWhile(async () => {
       for (const [k, v] of await this.storage.list({prefix: 'p:'})) {
@@ -63,7 +65,7 @@ export class Hub {
       if (this.socks.get(id) === ws) this.message(id, m);
     };
     ws.addEventListener('message', e => { chain = chain.then(() => handle(e.data)).catch(() => {}); });
-    const gone = () => { if (id && this.socks.get(id) === ws) { this.socks.delete(id); this.disconnected(id); } };
+    const gone = () => { if (id && this.socks.get(id) === ws) { this.subs.delete(id); this.socks.delete(id); this.disconnected(id); } };
     ws.addEventListener('close', gone);
     ws.addEventListener('error', gone);
   }
@@ -90,7 +92,18 @@ export class Hub {
   send(ws, msg) { try { ws.send(JSON.stringify(msg)); } catch (e) {} }
   to(id, msg) { const ws = this.socks.get(id); if (ws) this.send(ws, msg); }
 
-  ranked() { return [...this.players].sort((a, b) => b[1].points - a[1].points || b[1].wins - a[1].wins); }
+  ranked() { return [...this.players].sort((a, b) => b[1].wins - a[1].wins || a[1].losses - b[1].losses || b[1].points - a[1].points); }
+  topMsg(id) {
+    const all = this.ranked(), played = all.filter(x => x[1].wins + x[1].losses > 0);
+    return {t: 'top', total: played.length, list: played.slice(0, 50).map((x, i) => this.card(x[0], i + 1)), me: this.card(id)};
+  }
+  pushTop() {
+    if (this.pushT) return;
+    this.pushT = setTimeout(() => {
+      this.pushT = null;
+      for (const id of this.subs) { if (this.socks.has(id) && this.players.has(id)) this.to(id, this.topMsg(id)); else this.subs.delete(id); }
+    }, 300);
+  }
   card(id, rank) {
     const p = this.players.get(id);
     return {id, reg: !!p.reg, name: p.name, skin: p.skin, wins: p.wins, losses: p.losses, points: p.points,
@@ -108,6 +121,7 @@ export class Hub {
     p.name = name;
     p.reg = true;
     await this.storage.put('p:' + id, p);
+    this.pushTop();
     this.to(id, {t: 'reg', ok: true, me: this.card(id)});
   }
 
@@ -122,6 +136,7 @@ export class Hub {
     this.nicks.set(key, id);
     p.name = name;
     await this.storage.put('p:' + id, p);
+    this.pushTop();
     this.to(id, {t: 'reg', ok: true, me: this.card(id)});
   }
 
@@ -183,6 +198,7 @@ export class Hub {
       l.losses++; l.points = Math.max(0, l.points - Math.round(gain * .7));
       if (reason === 'portal') w.time = w.time ? Math.min(w.time, time) : time;
       for (const id of m.ids) this.storage.put('p:' + id, this.players.get(id));
+      this.pushTop();
     }
     for (const id of m.ids) {
       if (this.matches.get(id) !== m) continue;
@@ -254,10 +270,7 @@ export class Hub {
         return this.to(m.other(id), {t: 'rematch'});
       }
       case 'leave': this.leave(id); return this.to(id, {t: 'idle'});
-      case 'top': {
-        const all = this.ranked();
-        return this.to(id, {t: 'top', total: all.length, list: all.slice(0, 50).map((x, i) => this.card(x[0], i + 1)), me: this.card(id)});
-      }
+      case 'top': this.subs.add(id); return this.to(id, this.topMsg(id));
       case 'player': {
         const pid = String(msg.id || '');
         if (this.players.has(pid)) this.to(id, {t: 'player', player: this.card(pid)});
