@@ -615,13 +615,13 @@ function audio(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)(
 function sfx(f,d,type,v,to,delay){
   if(!ac||!S.sound)return;try{const t=ac.currentTime+(delay||0),o=ac.createOscillator(),g=ac.createGain();
   o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);
-  g.gain.setValueAtTime(v||.15,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d);}catch(e){}
+  g.gain.setValueAtTime(Math.min(.6,(v||.15)*2),t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d);}catch(e){}
 }
 /* настоящее мычание (запись CC0), каждый раз чуть другим голосом */
 function moo(v){
   if(!ac||!S.sound)return;
   if(!mooBuf)return sfx(170,.8,'sawtooth',.18,95);
-  try{const src=ac.createBufferSource(),g=ac.createGain();src.buffer=mooBuf;src.playbackRate.value=rnd(.9,1.15);g.gain.value=v||.9;src.connect(g).connect(ac.destination);src.start();}catch(e){}
+  try{const src=ac.createBufferSource(),g=ac.createGain();src.buffer=mooBuf;src.playbackRate.value=rnd(.9,1.15);g.gain.value=Math.min(2,(v||.9)*1.6);src.connect(g).connect(ac.destination);src.start();}catch(e){}
 }
 /* ---------- фоновая музыка и звуки окружения (синтез, без файлов) ---------- */
 const MUS=[
@@ -635,10 +635,10 @@ const musOf=w=>w<=1?MUS[0]:w===2?MUS[1]:w===3?MUS[2]:w<=8?MUS[3]:w===9?MUS[4]:MU
 function motif(seed){let x=seed,deg=3,o=[];for(let i=0;i<32;i++){x=(x*1103515245+12345)&0x7fffffff;const r=(x>>8)%10;if(i%8===7||r<2){o.push(-1);continue;}deg=clamp(deg+(r<6?1:-1)*(1+((x>>12)%2)),0,9);o.push(deg);}return o;}
 const motifs=MUS.map(m=>motif(m.seed));
 let musT=0,musStep=0,musTimer=null,musG=null,ambG=null,ambF=null,hatBuf=null;
-function musicVol(){if(musG)musG.gain.setTargetAtTime(S.music&&S.sound?1:0,ac.currentTime,.1);}
+function musicVol(){if(musG)musG.gain.setTargetAtTime(S.music&&S.sound?2.2:0,ac.currentTime,.1);}
 function musicStart(){
   if(!ac||musTimer)return;
-  try{musG=ac.createGain();musG.gain.value=S.music&&S.sound?1:0;musG.connect(ac.destination);
+  try{musG=ac.createGain();musG.gain.value=S.music&&S.sound?2.2:0;const cp=ac.createDynamicsCompressor();cp.threshold.value=-14;cp.ratio.value=6;musG.connect(cp);cp.connect(ac.destination);
     const len=ac.sampleRate*2;hatBuf=ac.createBuffer(1,len,ac.sampleRate);const d=hatBuf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
     const ns=ac.createBufferSource();ns.buffer=hatBuf;ns.loop=true;ambF=ac.createBiquadFilter();ambF.type='bandpass';ambF.frequency.value=500;ambG=ac.createGain();ambG.gain.value=0;
     ns.connect(ambF).connect(ambG).connect(musG);ns.start();
@@ -646,14 +646,25 @@ function musicStart(){
 }
 function mnote(f,t,dur,type,v){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.0008,t+dur);o.connect(g).connect(musG);o.start(t);o.stop(t+dur+.05);}
+function sl(f1,f2,t,d,type,v){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(musG);o.start(t);o.stop(t+d+.05);}
+function nz(t,d,f,q,v){const b=ac.createBufferSource(),g=ac.createGain(),fl=ac.createBiquadFilter();fl.type='bandpass';fl.frequency.value=f;fl.Q.value=q;b.buffer=hatBuf;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+d);b.connect(fl).connect(g).connect(musG);b.start(t,Math.random());b.stop(t+d+.05);}
+const SPOT={
+ farm:t=>{const r=Math.random();if(r<.3){sl(300,150,t,.5,'sawtooth',.12);sl(420,200,t+.55,.7,'sawtooth',.12);sl(500,260,t+1.3,.9,'sawtooth',.12);}/*петух*/else if(r<.6){moo(.25);}else if(r<.8){nz(t,.6,300,5,.25);}/*скрип мельницы*/else{for(let k=0;k<4;k++)sl(900,1500,t+k*.12,.1,'square',.05);}/*кудахтанье*/},
+ desert:t=>{const r=Math.random();if(r<.4){sl(500,900,t,.9,'sine',.14);sl(900,420,t+.9,1.3,'sine',.14);}/*койот*/else if(r<.75){for(let k=0;k<14;k++)nz(t+k*.04,.05,5500,2,.1);}/*гремучка*/else{sl(1700,1300,t,.5,'triangle',.08);}/*стервятник*/},
+ jail:t=>{const r=Math.random();if(r<.35){for(let k=0;k<6;k++){sl(780,780,t+k*.32,.14,'square',.09);sl(1040,1040,t+k*.32+.16,.14,'square',.09);}}/*сирена*/else if(r<.7){nz(t,.25,180,2,.5);sl(120,60,t,.3,'square',.15);}/*лязг*/else{sl(2600,2400,t,.45,'sine',.1);sl(2600,2400,t+.55,.45,'sine',.1);}/*свисток*/},
+ snow:t=>{const r=Math.random();if(r<.4){sl(330,520,t,1.3,'sine',.12);sl(520,300,t+1.3,1.7,'sine',.12);}/*волк*/else if(r<.75){nz(t,.12,3200,8,.5);sl(2400,500,t,.12,'sine',.1);}/*треск льда*/else{for(let k=0;k<5;k++)sl(2000+k*400,2000+k*400,t+k*.15,.5,'sine',.05);}/*звон*/},
+ burger:t=>{const r=Math.random();if(r<.4){nz(t,1.6,4500,.8,.18);}/*шипение*/else if(r<.7){sl(1760,1760,t,.8,'sine',.1);}/*дзынь*/else{for(let k=0;k<4;k++)nz(t+k*.18,.1,900,3,.35);}/*хруст*/},
+ circus:t=>{const r=Math.random();if(r<.35){sl(280,280,t,.18,'square',.1);sl(280,280,t+.25,.18,'square',.1);}/*клаксон*/else if(r<.7){for(let k=0;k<16;k++)nz(t+k*.07,.06,260,1.5,.28);}/*барабанная дробь*/else{sl(500,2200,t,.7,'sine',.1);}/*свист*/}};
+let spotT=0;
 function musTick(){
   if(!ac||!musG||ac.state!=='running')return;
   const w=(typeof W!=='undefined'&&W&&!B)?(S.world):1,m=musOf(w),mt=motifs[MUS.indexOf(m)],run=state==='run'&&!B,step=60/m.bpm/2;
   /* окружение */
   const st=run&&G&&G.storm>0,ev=run&&G&&G.evT>0&&(G.evKind==='wind'||G.evKind==='sand');
-  let ag=.004,af=400;
-  if(m.amb==='wind'){ag=st?.16:.07;af=st?900:420;}else if(m.amb==='sand'){ag=ev?.18:.05;af=700;}else if(m.amb==='hum'){ag=.03;af=120;}else if(ev){ag=.1;af=800;}
+  let ag=.012,af=400;
+  if(m.amb==='wind'){ag=st?.3:.16;af=st?900:420;}else if(m.amb==='sand'){ag=ev?.3:.12;af=700;}else if(m.amb==='hum'){ag=.07;af=120;}else if(ev){ag=.2;af=800;}
   ambG.gain.setTargetAtTime(ag,ac.currentTime,.4);ambF.frequency.setTargetAtTime(af+Math.sin(clock*.7)*120,ac.currentTime,.3);
+  if(ac.currentTime>spotT){const st0=ac.currentTime+.05;if(spotT>0)try{SPOT[m.n==='farm'||m.n==='desert'||m.n==='jail'||m.n==='snow'||m.n==='burger'||m.n==='circus'?m.n:'farm'](st0);}catch(e){}spotT=ac.currentTime+(run?4+Math.random()*5:6+Math.random()*7);}
   while(musT<ac.currentTime+.35){
     const i=musStep%32,bar=Math.floor(musStep/16)%4,ch=[0,0,3,4][bar],deg=mt[i],at=musT;
     const fq=d=>m.root*Math.pow(2,(m.sc[((d%m.sc.length)+m.sc.length)%m.sc.length]+12*Math.floor(d/m.sc.length))/12);
