@@ -220,11 +220,11 @@ function location(n){const i=clamp(n-1,0,LOCS.length-1),endless=i===LOCS.length-
   return Object.assign({grav:1,i,endless,goal:endless?Infinity:Math.round(900*Math.pow(1.1,i))},LOCS[i]);}
 let W,B=null; /* B: профиль текущего батла, нигде не сохраняется */
 const R=()=>B||S;
-const DEF={bt:{wins:0,losses:0,points:1000,best:0,p1:0,p2:0},world:1,topLvl:1,full:50,fedAt:0,milk:0,milkAt:0,wheel:'',freeAt:0,boost:{},coins:0,gems:2,cow:1,sling:1,inc:1,lvl:1,food:0,sleep:0,free:0,best:0,runs:0,wins:0,eaten:0,chests:0,opened:0,league:1,skin:'classic',skins:['classic'],items:[],eq:{},quests:null,qdone:0,day:'',streak:0,sound:1,vib:1,inv:0,hq:1,milkDay:'',milkN:0,liters:0,litersAll:0,buckets:0,ultaUntil:0,moos:0,chickAll:0,far:0,ach:[],uid:'',ukey:'',nick:'',netWins:0,netLosses:0,reg:0,photo:'',country:'',v:1,maxW:1,ws:{},pirate:0};
+const DEF={bt:{wins:0,losses:0,points:1000,best:0,p1:0,p2:0},world:1,topLvl:1,full:50,fedAt:0,milk:0,milkAt:0,wheel:'',freeAt:0,boost:{},coins:0,gems:2,cow:1,sling:1,inc:1,lvl:1,food:0,sleep:0,free:0,best:0,runs:0,wins:0,eaten:0,chests:0,opened:0,league:1,skin:'classic',skins:['classic'],items:[],eq:{},quests:null,qdone:0,day:'',streak:0,sound:1,vib:1,inv:0,hq:1,milkDay:'',milkN:0,liters:0,litersAll:0,buckets:0,ultaUntil:0,moos:0,chickAll:0,far:0,ach:[],uid:'',ukey:'',nick:'',netWins:0,netLosses:0,reg:0,photo:'',country:'',v:1,maxW:1,ws:{},pirate:0,gfx:2,dist:3};
 let S=JSON.parse(JSON.stringify(DEF));
 try{const d=JSON.parse(localStorage.getItem('cowSave4'));if(d){Object.assign(S,d);if(!d.v){if(S.world>=5)S.world+=4;S.maxW=S.world;}}
   else{const o=JSON.parse(localStorage.getItem('cowSave3'));if(o){S.coins=o.coins||0;S.skins=o.skins||S.skins;S.skin=o.skin||'classic';}}}catch(e){}
-S.v=1;S.world=clamp(S.world,1,LOCS.length);S.maxW=clamp(Math.max(S.maxW||1,S.world),1,LOCS.length);S.ws=S.ws||{};for(const k of['cow','sling','inc','lvl'])S[k]=clamp(S[k]||1,1,50);S.boost=S.boost||{};S.far=Math.max(S.far,S.best);
+S.v=1;S.world=clamp(S.world,1,LOCS.length);S.maxW=clamp(Math.max(S.maxW||1,S.world),1,LOCS.length);S.ws=S.ws||{};for(const k of['cow','sling','inc','lvl'])S[k]=clamp(S[k]||1,1,50);S.boost=S.boost||{};S.gfx=clamp(S.gfx==null?2:S.gfx,0,3);S.dist=clamp(S.dist||3,1,4);S.far=Math.max(S.far,S.best);
 const save=()=>{try{localStorage.setItem('cowSave4',JSON.stringify(S));}catch(e){}};
 
 /* скин: название, уровень коровы (0 = за алмазы), цвет, наряд, цена в алмазах */
@@ -389,7 +389,7 @@ function snowInit(){
   iceCube=new T.Mesh(new T.BoxGeometry(3.4,3,4.6),new T.MeshStandardMaterial({color:0x9fe3ff,transparent:true,opacity:.55,roughness:.1,emissive:0x1a5a7a}));iceCube.visible=false;scene.add(iceCube);
   const n=420,pos=new Float32Array(n*3);for(let i=0;i<n;i++){pos[i*3]=rnd(-14,14);pos[i*3+1]=rnd(0,16);pos[i*3+2]=rnd(-26,6);}
   const col=new Float32Array(n*3);snowFx=new T.Points(new T.BufferGeometry().setAttribute('position',new T.BufferAttribute(pos,3)).setAttribute('color',new T.BufferAttribute(col,3)),new T.PointsMaterial({color:0xffffff,vertexColors:true,size:.35,transparent:true,opacity:.9,depthWrite:false}));
-  snowFx.frustumCulled=false;snowFx.visible=false;scene.add(snowFx);
+  snowFx.frustumCulled=false;snowFx.visible=false;snowFx.geometry.setDrawRange(0,Math.floor(420*GFX[S.gfx].pt));scene.add(snowFx);
 }
 function clownman(h){
   const g=new T.Group(),ball=(r,c,x,y,z)=>mesh(g,new T.SphereGeometry(r,14,10),c,x,y,z);
@@ -718,8 +718,8 @@ const PAGES={
     return ['Снаряга '+n+' из 5',Object.keys(SLOTS).map(s=>{const id=S.eq[s],it=ITEMS[id];return item(SLOTS[s],it?it[1]+' '+it[2]+': +'+it[4]+' '+STAT[it[3]]:'Пусто',it?btn('off:'+s,'СНЯТЬ'):'');}).join('')+
       '<h2>Инвентарь</h2>'+(S.items.length?'<div class="grid4">'+S.items.map(id=>btn('eq:'+id,'<b>'+ITEMS[id][1]+'</b>'+ITEMS[id][2],S.eq[ITEMS[id][0]]===id?'green':'')).join('')+'</div>':'<p>Пусто. Снаряга лежит в сундуках.</p>')];},
   quests:()=>['Задания',S.quests.map((q,i)=>item(q.name+': '+q.goal,'Награда: '+q.coins+' монет'+(q.gems?' и 💎 1':''),btn('q:'+i,'ЗАБРАТЬ','green',q.prog<q.goal),bar(q.prog,q.goal,Math.min(q.prog,q.goal)+' / '+q.goal),q.gems?'gem':'scroll')).join('')],
-  settings:()=>['Настройки',[['sound','Звуки'],['vib','Вибрация'],['inv','Инверсия по Y (джойстик вниз = корова вверх)'],['hq','Красивые тени']].map(([k,t])=>item(t,S[k]?'Включено':'Выключено',btn('set:'+k,S[k]?'ВЫКЛ':'ВКЛ'))).join('')+
-    item('Сбросить всё','Прогресс пропадёт',btn('reset',sure?'ТОЧНО?':'СБРОС','red'))+
+  settings:()=>['Настройки',[['sound','Звуки'],['vib','Вибрация'],['inv','Инверсия по Y (джойстик вниз = корова вверх)']].map(([k,t])=>item(t,S[k]?'Включено':'Выключено',btn('set:'+k,S[k]?'ВЫКЛ':'ВКЛ'))).join('')+
+    item('Графика',GFX[S.gfx].n+(S.gfx===0?' · меньше всего лагов':''),btn('gfx','СМЕНИТЬ'))+item('Дальность прорисовки',DISTN[S.dist]+' · '+fogDist()+' м'+(fogDist()<DIST[S.dist]?' (ограничена графикой)':''),btn('dst','СМЕНИТЬ'))+item('Сбросить всё','Прогресс пропадёт',btn('reset',sure?'ТОЧНО?':'СБРОС','red'))+
     item('Авторы модель',"Корова, фермер, пёс, амбар, мельница, стога, пугало, трактор, шар, курица: Polyfork (polyfork.dev), CC BY 4.0, головы увеличены. Ковбой, начальник тюряги, крыса, кактус, перекати-поле, решётка, унитаз, офис шерифа, мигалка: Polyfork, CC BY 4.0. Астронавт, пришелец, ракета, метеор, еда, деревья, сундук, монета, бургер, забор: Quaternius и Kenney, CC0. Мычание: felix.blume (freesound.org), CC0, из набора ESC-50.")]
 };
 let sure=false,sureQ=false;
@@ -811,7 +811,7 @@ function pull(x,p){A.x=clamp(x,-1,1);A.p=clamp(p,0,1);hero.position.set(A.x*1.4,
 /* ---------- полёт ---------- */
 let things=[];
 function put(o,type,x,y,d,extra){scene.add(o);const t=Object.assign({o,type,x,y,d},extra);o.position.set(x,y,G.d-d);things.push(t);return t;}
-function clearRun(){things.forEach(t=>scene.remove(t.o));things=[];scene.fog.near=50;scene.fog.far=130;if(iceCube)iceCube.visible=false;if(snowFx)snowFx.visible=false;}
+function clearRun(){things.forEach(t=>scene.remove(t.o));things=[];scene.fog.near=FD*.38;scene.fog.far=FD;if(iceCube)iceCube.visible=false;if(snowFx)snowFx.visible=false;}
 /* плюшки: значок, название, цвет пузыря */
 const BON={goldchick:['🐔','золотая курица',0xffc21a],thermal:['♨️','тёплый поток',0xff8a3a],flask:['🧃','фляга',0x3ab8ff],tornado:['🌪️','смерч',0xd8b060],
   key:['🗝️','ключи',0xffe13a],file:['🎂','торт с напильником',0xff9fc0],hole:['🕳️','чёрная дыра',0x7a2aff],ring:['💫','кольцо разгона',0x2affee],
@@ -1433,13 +1433,20 @@ ui.addEventListener('click',e=>{
     let r=Math.random()*100,w=0;while(r>=P[w][0]){r-=P[w][0];w++;}
     P[w][2]();save();show3d({kind:'wheel',labels:P.map(x=>x[1]),value:w,title:'КОЛЕСО ДНЯ',text:'Выпало: '+P[w][1],done:()=>{if(state==='page')page(tab);}});page(tab);return;}
   if(a==='free'&&Date.now()>=S.freeAt){S.freeAt=Date.now()+6*36e5;S.chests++;show3d({kind:'item',item:'case',title:'БЕСПЛАТНЫЙ КЕЙС',text:'Открой его в разделе «Кейсы»'});}
-  if(a==='set'){S[k]=S[k]?0:1;if(k==='hq')quality();}
+  if(a==='set'){S[k]=S[k]?0:1;}
+  if(a==='gfx'){S.gfx=(S.gfx+1)%GFX.length;quality();}
+  if(a==='dst'){S.dist=S.dist%4+1;quality();}
   if(a==='reset'){if(sure){const keep={uid:S.uid,ukey:S.ukey,nick:S.nick};S=Object.assign(JSON.parse(JSON.stringify(DEF)),keep);S.quests=[];for(let i=0;i<3;i++)S.quests.push(quest(S.quests.map(q=>q.id)));sure=false;flash('СБРОШЕНО');}else sure=true;}
   lookCow();save();if(state==='page')page(tab);
 });
 
 /* ---------- кадр ---------- */
-function quality(){renderer.shadowMap.enabled=!!S.hq;sun.castShadow=!!S.hq;renderer.setPixelRatio(S.hq?Math.min(devicePixelRatio||1,2):1);
+const GFX=[{n:'УЛЬТРА-ОПТИМИЗАЦИЯ',pr:.5,sh:0,pt:0,dmax:55},{n:'Низкая',pr:.75,sh:0,pt:.25,dmax:200},{n:'Средняя',pr:1,sh:0,pt:.6,dmax:200},{n:'Высокая',pr:1.75,sh:1,pt:1,dmax:200}];
+const DIST=[0,45,80,130,200],DISTN=['','Близко','Средне','Далеко','Максимум'];
+let FD=130;
+function fogDist(){return Math.min(DIST[S.dist],GFX[S.gfx].dmax);}
+function quality(){const g=GFX[S.gfx];FD=fogDist();renderer.shadowMap.enabled=!!g.sh;sun.castShadow=!!g.sh;renderer.setPixelRatio(Math.min(devicePixelRatio||1,g.pr));
+  scene.fog.far=FD;scene.fog.near=FD*.38;camera.far=FD+60;camera.updateProjectionMatrix();if(snowFx)snowFx.geometry.setDrawRange(0,Math.floor(420*g.pt));
   scene.traverse(o=>{if(o.material)o.material.needsUpdate=true;});resize();}
 function resize(){const w=root.clientWidth,h=root.clientHeight;if(!w||!h)return;renderer.setSize(w,h);camera.aspect=w/h;
   camera.fov=clamp(2*Math.atan(.36*h/w)*180/Math.PI,55,76);camera.updateProjectionMatrix();}
@@ -1517,10 +1524,10 @@ function frame(now){
     if(W.ev&&!B&&!G.dead){G.evCd=(G.evCd===undefined?rnd(10,16):G.evCd)-dt;
       if(G.evCd<=0&&!(G.evT>0))startEv();
       if(G.evT>0){G.evT-=dt;if(G.evKind==='wind')G.x=clamp(G.x+G.evDir*5*dt,-8.5,8.5);else if(G.evKind==='sand')G.x=clamp(G.x+G.evDir*3*dt,-8.5,8.5);}}
-    while(G.next<G.d+120&&G.next<W.goal-30){chunk(G.next);G.next+=28;}
+    while(G.next<G.d+Math.max(70,FD+20)&&G.next<W.goal-30){chunk(G.next);G.next+=28;}
     for(let i=things.length-1;i>=0;i--){
       const t=things[i],o=t.o,pz=o.position.z,nz=G.d-t.d,dx=G.x-o.position.x,dy=G.y-o.position.y;
-      o.position.z=nz;o.visible=nz>-150;let gone=nz>10;
+      o.position.z=nz;o.visible=nz>-(FD+14);let gone=nz>10;
       const cross=pz<0&&nz>=0,near=Math.abs(nz)<1.2;
       if(t.k){t.k.tick(clock,dt);o.position.x+=Math.sin(clock*3+t.d)*dt*2;}
       if(t.move)o.position.x+=Math.sin(clock*1.5+t.d)*dt*4;
@@ -1569,9 +1576,9 @@ function frame(now){
       const wb=$('wb');if(wb){wb.firstChild.style.width=Math.max(0,G.warm)+'%';wb.firstChild.style.background=G.warm<25?'#4aa8ff':'#ff6a2a';wb.lastChild.textContent='🔥 ТЕПЛО '+Math.ceil(Math.max(0,G.warm))+(G.storm>0?' · ❄️ МЕТЕЛЬ':'');}
       if(iceCube){iceCube.visible=!!G.frozen;if(G.frozen){iceCube.position.set(hero.position.x,hero.position.y+.4,0);iceCube.scale.setScalar(1);}}
       if(snowFx&&W.amb){snowFx.visible=true;const am=W.amb,st=W.snow&&G.storm>0,wx=G.evT>0&&(G.evKind==='wind'||G.evKind==='sand')?G.evDir*7:0,a=snowFx.geometry.attributes.position.array;
-        for(let i=0;i<a.length;i+=3){a[i+1]-=dt*am.fall*(st?2.2:1);a[i]+=(Math.sin(clock+i)*am.dx+wx)*dt;if(a[i+1]<0)a[i+1]+=16;if(a[i]>14)a[i]-=28;else if(a[i]<-14)a[i]+=28;}
+        for(let i=0,ln=Math.floor(420*GFX[S.gfx].pt)*3;i<ln;i+=3){a[i+1]-=dt*am.fall*(st?2.2:1);a[i]+=(Math.sin(clock+i)*am.dx+wx)*dt;if(a[i+1]<0)a[i+1]+=16;if(a[i]>14)a[i]-=28;else if(a[i]<-14)a[i]+=28;}
         snowFx.geometry.attributes.position.needsUpdate=true;snowFx.position.set(camera.position.x,0,camera.position.z-10);snowFx.material.opacity=st?.95:am.op;}
-      scene.fog.near+=((G.evT>0&&G.evKind==='sand'?20:50)-scene.fog.near)*Math.min(1,dt*3);scene.fog.far+=((G.evT>0&&G.evKind==='sand'?60:130)-scene.fog.far)*Math.min(1,dt*3);
+      scene.fog.near+=((G.evT>0&&G.evKind==='sand'?Math.min(20,FD*.38):FD*.38)-scene.fog.near)*Math.min(1,dt*3);scene.fog.far+=((G.evT>0&&G.evKind==='sand'?Math.min(60,FD):FD)-scene.fog.far)*Math.min(1,dt*3);
       const kmh=Math.round(G.v*4.5);if($('kmh')){$('kmh').textContent=kmh;$('needle').setAttribute('transform','rotate('+(-135+Math.min(270,kmh*1.3))+' 60 60)');}
       const p=hero.position.clone();p.y+=1.7;p.project(camera);const dl=$('dist');
       dl.textContent=Math.floor(G.d)+' м';dl.style.left=(p.x+1)/2*root.clientWidth+'px';dl.style.top=(1-p.y)/2*root.clientHeight+'px';
