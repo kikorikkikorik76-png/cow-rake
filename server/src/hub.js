@@ -49,10 +49,11 @@ export class Hub {
   connect(ws, cc) {
     let id = null, count = 0, from = Date.now(), chain = Promise.resolve();
     const handle = async data => {
-      if (typeof data !== 'string' || data.length > 1500) return ws.close(1009, 'big');
+      if (typeof data !== 'string' || data.length > 9000) return ws.close(1009, 'big');
       if (Date.now() - from > 10000) { from = Date.now(); count = 0; }
       if (++count > 150) return ws.close(1008, 'flood');
       const m = JSON.parse(data);
+      if (m.t !== 'photo' && data.length > 1500) return ws.close(1009, 'big');
       if (!id) {
         if (m.t !== 'auth') return;
         id = await this.auth(m);
@@ -83,6 +84,7 @@ export class Hub {
     }
     p.skin = cleanSkin(m.skin);
     const s = m.stats || {};
+    if (/^[A-Z]{2}$/.test(String(s.country || ''))) p.country = s.country;
     p.world = num(s.world, 10); p.far = num(s.far, 10000000); p.level = num(s.level, 9999);
     this.players.set(id, p);
     await this.storage.put('p:' + id, p);
@@ -107,7 +109,7 @@ export class Hub {
   card(id, rank) {
     const p = this.players.get(id);
     return {id, reg: !!p.reg, name: p.name, skin: p.skin, wins: p.wins, losses: p.losses, points: p.points,
-      time: p.time, world: p.world, far: p.far, level: p.level, rank: rank || this.ranked().findIndex(x => x[0] === id) + 1};
+      time: p.time, pv: p.pv || 0, country: p.country || '', world: p.world, far: p.far, level: p.level, rank: rank || this.ranked().findIndex(x => x[0] === id) + 1};
   }
 
   async register(id, raw) {
@@ -271,6 +273,23 @@ export class Hub {
       }
       case 'leave': this.leave(id); return this.to(id, {t: 'idle'});
       case 'top': this.subs.add(id); return this.to(id, this.topMsg(id));
+      case 'photo': {
+        const d = String(msg.data || ''), p = this.players.get(id);
+        if (!p || d.length > 8000 || !/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(d)) return;
+        p.photo = d; p.pv = Date.now();
+        this.storage.put('p:' + id, p);
+        this.to(id, {t: 'photoOk', pv: p.pv});
+        this.pushTop();
+        return;
+      }
+      case 'photos': {
+        const map = {};
+        for (const pid of (Array.isArray(msg.ids) ? msg.ids : []).slice(0, 20)) {
+          const q = this.players.get(String(pid));
+          if (q && q.photo) map[pid] = {pv: q.pv || 0, data: q.photo};
+        }
+        return this.to(id, {t: 'photos', map});
+      }
       case 'player': {
         const pid = String(msg.id || '');
         if (this.players.has(pid)) this.to(id, {t: 'player', player: this.card(pid)});

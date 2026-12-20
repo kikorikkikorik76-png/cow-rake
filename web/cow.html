@@ -51,6 +51,58 @@ button:disabled{opacity:.5}
 .grid4 b{display:block;font-size:22px}
 .panel{position:absolute;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:12px;background:#1c1d25e8;border:3px solid var(--gold);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;max-height:46%;overflow-y:auto;touch-action:pan-y;pointer-events:auto}
 #flash{position:absolute;left:0;right:0;top:19%;text-align:center;font-size:24px;color:var(--gold);opacity:0;pointer-events:none;padding-inline:16px}
+.pav{width:44px;height:44px;border-radius:50%;background:#5a3a1c;border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:22px;flex:none;overflow:hidden}
+.pav img{width:100%;height:100%;object-fit:cover}
+button.prow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#ffffff14;border:0;box-shadow:none;border-radius:10px;padding:9px;margin:0 0 6px;font:400 13px var(--body);color:inherit}
+button.prow div{flex:1;min-width:0}button.prow p{margin:2px 0 0;font-size:12px;opacity:.9}button.prow .arr{font-size:22px;opacity:.7}
+#calfLayer{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:6}
+.calf{position:absolute;left:0;top:0;width:64px;height:48px;animation:calffly 1.7s cubic-bezier(.4,.1,.5,1) forwards}
+@keyframes calffly{0%{transform:translate(-80px,var(--sy)) rotate(-10deg) scale(.8)}35%{transform:translate(calc(var(--w)*.3),calc(var(--sy)*.55 - 40px)) rotate(6deg)}70%{transform:translate(calc(var(--w)*.62),calc(var(--sy)*.2 - 10px)) rotate(-6deg)}100%{transform:translate(calc(var(--w)*.5 - 32px),42px) rotate(0) scale(.7);opacity:0}}
+.calf svg,.stage svg,.cic svg{width:100%;height:100%;overflow:visible}
+.wl,.wr{transform-box:fill-box;animation:flap .24s ease-in-out infinite}
+.wl{transform-origin:100% 50%}.wr{transform-origin:0 50%;animation-direction:reverse}
+@keyframes flap{0%,100%{transform:rotate(-24deg)}50%{transform:rotate(24deg)}}
+.cpop{position:absolute;top:60px;left:50%;font:400 22px var(--display);color:var(--gold);text-shadow:0 2px 0 #000a;animation:cpop 1.1s ease-out forwards}
+@keyframes cpop{0%{opacity:0;transform:translate(-50%,0) scale(.6)}20%{opacity:1;transform:translate(-50%,-6px) scale(1.2)}100%{opacity:0;transform:translate(-50%,-36px) scale(1)}}
+.stage{height:96px;border-radius:12px;background:linear-gradient(#8fd3ff,#d6f0ff 62%,#74bd48 62%);position:relative;overflow:hidden;margin-bottom:8px;border:3px solid var(--gold)}
+.stage .barnE{position:absolute;left:8px;bottom:8px;font-size:46px}
+.stage .rate{position:absolute;right:8px;top:6px;font:400 15px var(--display);color:#fff;text-shadow:0 2px 0 #000b}
+.stage .fl{position:absolute;bottom:18px;left:0;width:56px;height:42px;animation:stfly 3.2s linear infinite}
+@keyframes stfly{0%{transform:translate(70px,0)}25%{transform:translate(130px,-18px)}50%{transform:translate(200px,4px)}75%{transform:translate(270px,-16px)}100%{transform:translate(340px,0);opacity:.2}}
+.cic{width:54px;height:40px;flex:none}
+.cn{position:absolute;top:-30px;font-size:26px;animation:cfall2 linear forwards}
+@keyframes cfall2{to{transform:translateY(110vh) rotate(540deg)}}
+#vic{position:absolute;inset:0;z-index:8;pointer-events:none;overflow:hidden}
+#vic .rays{position:absolute;left:50%;top:34%;width:900px;height:900px;margin:-450px 0 0 -450px;background:repeating-conic-gradient(rgba(255,226,110,.6) 0 9deg,transparent 9deg 18deg);-webkit-mask-image:radial-gradient(circle,#000 8%,transparent 62%);mask-image:radial-gradient(circle,#000 8%,transparent 62%);animation:spinr 7s linear infinite,fin .4s both}
+@keyframes spinr{to{transform:rotate(360deg)}}@keyframes fin{from{opacity:0}to{opacity:1}}
+#vic i{position:absolute;top:-24px;width:10px;height:16px;animation:cfall linear forwards}
+@keyframes cfall{to{transform:translateY(112vh) rotate(720deg)}}
+#vic .vt{position:absolute;left:0;right:0;top:22%;text-align:center;font:400 46px var(--display);color:var(--gold);-webkit-text-stroke:2px #5a2d0c;text-shadow:0 5px 0 #5a2d0c,0 0 24px #ffe26a;animation:vpop .9s cubic-bezier(.2,1.7,.4,1) both}
+#vic .vt span{display:block;font-size:96px;animation:vb .6s ease-in-out infinite alternate}
+#vic .vt small{display:block;font-size:20px;margin-top:6px;-webkit-text-stroke:0;color:#fff}
+@keyframes vpop{from{transform:scale(0) rotate(-12deg)}to{transform:scale(1) rotate(0)}}@keyframes vb{to{transform:translateY(-16px) rotate(8deg)}}
+.czt{display:flex;gap:6px;margin:8px 0}.czt button{flex:1;font-size:11px;padding:8px 2px}.czt .on{background:var(--gold);color:#3a1c05}
+.cwrap{position:relative;width:280px;height:296px;margin:4px auto}
+.cwrap canvas{display:block;margin:0 auto;filter:drop-shadow(0 6px 8px #0008)}
+.cwrap .ptr{position:absolute;left:50%;top:-2px;font-size:30px;transform:translateX(-50%);filter:drop-shadow(0 2px 2px #000)}
+.hist{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin:6px 0;min-height:18px}
+.hist i{width:16px;height:16px;border-radius:50%;border:2px solid #fff8;display:inline-block}
+.hist .b{background:#161616}.hist .w{background:#f4f0e6}.hist .g{background:#1fae42}
+.bets{display:flex;gap:6px;align-items:center;justify-content:center;margin:6px 0}.bets b{min-width:96px;text-align:center;font:400 17px var(--display);color:var(--gold)}.bets button{padding:7px 10px}
+.chips{display:flex;gap:5px;justify-content:center;margin-bottom:8px}.chips button{flex:1;padding:6px 2px;font-size:10px}
+.cbtns{display:flex;gap:6px}.cbtns button{flex:1;font-size:12px;padding:12px 2px}
+.cbtns .cb{background:#1b1b1b;border-color:#777}.cbtns .cw{background:#f4f0e6;color:#222;border-color:#bbb;text-shadow:none}.cbtns .cg{background:#1fae42;border-color:#0c6b24}
+.czr{text-align:center;min-height:44px;font:400 17px var(--display);color:var(--gold);text-shadow:0 2px 0 #000a;margin:4px 0}
+.czr.win{animation:vpop .6s cubic-bezier(.2,1.7,.4,1) both}
+.reels{display:flex;gap:8px;justify-content:center;margin:10px 0;background:#2a1608;border:4px solid var(--gold);border-radius:14px;padding:10px}
+.reel{width:76px;height:84px;background:#fff7dd;border-radius:10px;overflow:hidden;position:relative;box-shadow:inset 0 4px 8px #0006}
+.reel div{position:absolute;left:0;right:0;text-align:center;font-size:52px;line-height:84px;top:0}
+.reel.spin div{animation:rl .12s linear infinite}@keyframes rl{from{transform:translateY(-84px)}to{transform:translateY(84px)}}
+.eggs{display:flex;gap:10px;justify-content:center;margin:14px 0}
+.eggs button{width:92px;height:122px;font-size:58px;background:#ffffff18;border-radius:50% 50% 46% 46%;border:4px solid var(--gold);padding:0;animation:egw 1.6s ease-in-out infinite}
+.eggs button:nth-child(2){animation-delay:.25s}.eggs button:nth-child(3){animation-delay:.5s}
+.eggs button.open{animation:eop .6s ease both;font-size:30px;line-height:1.1}
+@keyframes egw{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}@keyframes eop{0%{transform:scale(1) rotate(0)}40%{transform:scale(1.3) rotate(18deg)}100%{transform:scale(1) rotate(0)}}
 #fps{position:absolute;left:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:5;font:700 13px monospace;color:#7CFF6B;background:rgba(0,0,0,.55);padding:3px 7px;border-radius:6px;pointer-events:none}
 #flash.on{animation:pop 1.2s ease-out}
 @keyframes pop{0%{opacity:0;transform:scale(.5)}15%{opacity:1;transform:scale(1.15)}75%{opacity:1;transform:scale(1)}100%{opacity:0}}
@@ -149,6 +201,7 @@ button.red{background:repeating-linear-gradient(90deg,#0000 0 26px,#0002 26px 28
   <div id="ui"></div>
   <div id="flash" class="out" aria-live="polite"></div>
   <div id="fps" hidden></div>
+  <div id="calfLayer"></div>
   <div id="dist" class="out" hidden></div>
   <div id="ulta" hidden></div><div id="timer" class="out" hidden></div>
   <div class="joy" id="joy" hidden><i id="knob"></i></div>
@@ -222,11 +275,11 @@ function location(n){const i=clamp(n-1,0,LOCS.length-1),endless=i===LOCS.length-
   return Object.assign({grav:1,i,endless,goal:endless?Infinity:Math.round(900*Math.pow(1.1,i))},LOCS[i]);}
 let W,B=null; /* B: профиль текущего батла, нигде не сохраняется */
 const R=()=>B||S;
-const DEF={bt:{wins:0,losses:0,points:1000,best:0,p1:0,p2:0},world:1,topLvl:1,full:50,fedAt:0,milk:0,milkAt:0,wheel:'',freeAt:0,boost:{},coins:0,gems:2,cow:1,sling:1,inc:1,lvl:1,food:0,sleep:0,free:0,best:0,runs:0,wins:0,eaten:0,chests:0,opened:0,league:1,skin:'classic',skins:['classic'],items:[],eq:{},quests:null,qdone:0,day:'',streak:0,sound:1,vib:1,inv:0,hq:1,milkDay:'',milkN:0,liters:0,litersAll:0,buckets:0,ultaUntil:0,moos:0,chickAll:0,far:0,ach:[],uid:'',ukey:'',nick:'',netWins:0,netLosses:0,reg:0,photo:'',country:'',v:1,maxW:1,ws:{},pirate:0,gfx:2,dist:3,music:1,fps:0};
+const DEF={bt:{wins:0,losses:0,points:1000,best:0,p1:0,p2:0},world:1,topLvl:1,full:50,fedAt:0,milk:0,milkAt:0,wheel:'',freeAt:0,boost:{},coins:0,gems:2,cow:1,sling:1,inc:1,lvl:1,food:0,sleep:0,free:0,best:0,runs:0,wins:0,eaten:0,chests:0,opened:0,league:1,skin:'classic',skins:['classic'],items:[],eq:{},quests:null,qdone:0,day:'',streak:0,sound:1,vib:1,inv:0,hq:1,milkDay:'',milkN:0,liters:0,litersAll:0,buckets:0,ultaUntil:0,moos:0,chickAll:0,far:0,ach:[],uid:'',ukey:'',nick:'',netWins:0,netLosses:0,reg:0,photo:'',country:'',v:1,maxW:1,ws:{},pirate:0,gfx:2,dist:3,music:1,fps:0,calves:[],calfT:0,calfFrac:0,coop:{xp:0,bets:0,wins:0,streak:0,best:0,day:''},photoUp:''};
 let S=JSON.parse(JSON.stringify(DEF));
 try{const d=JSON.parse(localStorage.getItem('cowSave4'));if(d){Object.assign(S,d);if(!d.v){if(S.world>=5)S.world+=4;S.maxW=S.world;}}
   else{const o=JSON.parse(localStorage.getItem('cowSave3'));if(o){S.coins=o.coins||0;S.skins=o.skins||S.skins;S.skin=o.skin||'classic';}}}catch(e){}
-S.v=1;S.world=clamp(S.world,1,LOCS.length);S.maxW=clamp(Math.max(S.maxW||1,S.world),1,LOCS.length);S.ws=S.ws||{};for(const k of['cow','sling','inc','lvl'])S[k]=clamp(S[k]||1,1,50);S.boost=S.boost||{};S.gfx=clamp(S.gfx==null?2:S.gfx,0,3);S.dist=clamp(S.dist||3,1,4);S.far=Math.max(S.far,S.best);
+S.v=1;S.world=clamp(S.world,1,LOCS.length);S.maxW=clamp(Math.max(S.maxW||1,S.world),1,LOCS.length);S.ws=S.ws||{};for(const k of['cow','sling','inc','lvl'])S[k]=clamp(S[k]||1,1,50);S.boost=S.boost||{};S.gfx=clamp(S.gfx==null?2:S.gfx,0,3);S.dist=clamp(S.dist||3,1,4);S.calves=Array.isArray(S.calves)?S.calves.map(l=>clamp(l|0||1,1,40)):[];S.coop=Object.assign({xp:0,bets:0,wins:0,streak:0,best:0,day:''},S.coop||{});S.far=Math.max(S.far,S.best);
 const save=()=>{try{localStorage.setItem('cowSave4',JSON.stringify(S));}catch(e){}};
 
 /* скин: название, уровень коровы (0 = за алмазы), цвет, наряд, цена в алмазах */
@@ -253,7 +306,7 @@ const price={cow:()=>Math.round(PK()*90*Math.pow(1.17,R().cow-1)),sling:()=>Math
 const MAXLV=50;
 const fullness=()=>clamp(S.full-(Date.now()-S.fedAt)/36e4,0,100); /* минус 10 в час */
 const mult=()=>B?1+(B.inc-1)*.3:2*(1+(S.inc-1)*.3)*(1+bonus('coin'))*(1+(S.maxW-1)*.1)*(fullness()>60?1.2:1)*(boost('kiriki')?1.5:1);
-const fmt=n=>n>=1e4?(n/1e3).toFixed(1)+'K':String(Math.floor(n));
+const fmt=n=>n>=1e9?(n/1e9).toFixed(1)+'B':n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?(n/1e3).toFixed(1)+'K':String(Math.floor(n));
 const need=()=>2+S.lvl;
 /* молоко: 10 доек в день по 2 литра, ведро 15 литров */
 const MILK_MAX=10,MILK_L=2,BUCKET=15,ULTA_MS=180000;
@@ -702,7 +755,7 @@ function home(){
   ui.innerHTML='<div class="abs top"><div class="row">'+btn('p:profile',avatar(),'me')+wallet()+btn('p:settings','⚙️')+'</div><div style="margin-top:8px">'+(W.endless?bar(1,1,'♾️ РЕКОРД '+S.best+' м'):bar(S.best,W.goal,'🌀 '+S.best+' / '+W.goal+' м'))+'<div class="out" style="text-align:center;font-size:11px;margin-top:8px">'+(W.i+1)+' / '+LOCS.length+' · '+W.name.toUpperCase()+'</div>'+'</div>'+
     '<div class="topbtns">'+btn('p:shop',icon('stall')+'МАГАЗИН')+btn('p:battle',icon('swords')+'БАТЛ','red')+btn('p:map',icon('map'))+btn('p:top',icon('cup'))+'</div></div>'+
     '<div class="side l">'+sbtn('p:daily','gift','ПОДАРКИ',S.day!==today()||S.wheel!==today()||Date.now()>=S.freeAt)+sbtn('p:chest','chest','КЕЙСЫ',S.chests>0)+sbtn('p:records','records','РЕКОРДЫ')+sbtn('p:ach','cup','НАГРАДЫ',achReady())+sbtn('p:help','help','КАК ИГРАТЬ')+'</div>'+
-    '<div class="side r">'+sbtn('pen','barn','ЗАГОН',!S.sleep&&(S.food>=need()||milkLeft()>0))+sbtn('p:store','bucket','СКЛАД',S.buckets>0&&!ulta())+sbtn('p:skins','hat','СКИНЫ')+sbtn('p:gear','boot','СНАРЯГА')+sbtn('p:quests','scroll','ЗАДАНИЯ',qReady())+'</div>'+
+    '<div class="side r">'+sbtn('pen','barn','ЗАГОН',!S.sleep&&(S.food>=need()||milkLeft()>0))+sbtn('p:store','bucket','СКЛАД',S.buckets>0&&!ulta())+sbtn('p:skins','hat','СКИНЫ')+sbtn('p:gear','boot','СНАРЯГА')+sbtn('p:quests','scroll','ЗАДАНИЯ',qReady())+btn('p:calves','<b>🐮</b>ТЕЛЯТА',(!S.calves.length&&S.coins>=300)?'dot':'')+'</div>'+
     '<div class="start">'+btn('aim','ЖМИ ЧТОБЫ СТАРТ','out')+'</div>'+
     cards();
 }
@@ -723,7 +776,7 @@ function pickPhoto(file){
   const url=URL.createObjectURL(file),img=new Image();
   img.onload=()=>{const c=document.createElement('canvas'),n=Math.min(img.width,img.height);c.width=c.height=192;
     c.getContext('2d').drawImage(img,(img.width-n)/2,(img.height-n)/2,n,n,0,0,192,192);
-    URL.revokeObjectURL(url);S.photo=c.toDataURL('image/jpeg',.82);save();if(state==='page'&&tab==='profile')page('profile');flash('ФОТО ПОСТАВЛЕНО');};
+    URL.revokeObjectURL(url);S.photo=c.toDataURL('image/jpeg',.82);save();sendPhoto();if(state==='page'&&tab==='profile')page('profile');flash('ФОТО ПОСТАВЛЕНО');};
   img.onerror=()=>{URL.revokeObjectURL(url);flash('ЭТО НЕ КАРТИНКА');};
   img.src=url;
 }
@@ -748,19 +801,44 @@ function profilePage(){
 }
 /* окна */
 let tab='home';
+/* аватарки игроков */
+const AVA={},phAsk={};
+const okPhoto=d=>/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(d||'');
+function phSrc(id){return id===S.uid&&okPhoto(S.photo)?S.photo:(AVA[id]&&okPhoto(AVA[id].data)?AVA[id].data:'');}
+const phHtml=id=>'<span class="pav">'+(phSrc(id)?'<img src="'+phSrc(id)+'" alt="">':'👤')+'</span>';
+function phNeed(list){const need=list.filter(p=>p.pv&&p.id!==S.uid&&(!AVA[p.id]||AVA[p.id].pv!==p.pv)&&!phAsk[p.id+':'+p.pv]);
+  if(need.length){need.forEach(p=>phAsk[p.id+':'+p.pv]=1);netSend({t:'photos',ids:need.slice(0,20).map(p=>p.id)});}}
+function sendPhoto(){
+  if(!N.ok||!okPhoto(S.photo))return;const key=S.photo.length+':'+S.photo.slice(-24);if(S.photoUp===key)return;
+  const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=72;c.getContext('2d').drawImage(img,0,0,72,72);
+    const d=c.toDataURL('image/jpeg',.7);if(d.length<8000){netSend({t:'photo',data:d});S.photoUp=key;save();}};img.src=S.photo;
+}
+function viewPage(){
+  const v=N.view;if(!v||v.id!==N.viewId)return['Профиль игрока',btn('net:vback','◀ НАЗАД')+'<p style="text-align:center">Загружаю…</p>'];
+  phNeed([v]);
+  return['Профиль игрока',btn('net:vback','◀ НАЗАД')+'<div class="ava">'+(phSrc(v.id)?'<img src="'+phSrc(v.id)+'" alt="">':'<span>👤</span>')+'</div><div class="pname">'+esc(v.name)+(v.id===S.uid?' (ты)':'')+'</div>'+
+    item(flag(v.country)+' Страна',v.country&&COUNTRIES[v.country]?COUNTRIES[v.country]:'не указана')+
+    item('Место в топе: '+(v.rank||'—'),'Рейтинг: '+v.points+' очков')+
+    item('Победы в батле: '+v.wins,'Поражений: '+v.losses)+
+    item('Максимум метров: '+v.far+' м','Уровень коровы: '+v.level)];
+}
 function topPage(){
   if(!N.ws&&!N.off&&!N.err){setTimeout(connect);}
   const head='<div class="live"><b>🏆 ПОБЕДЫ В БАТЛЕ</b><p>Считаются только бои с живыми игроками. Бои с ботами не считаются.</p><span>● обновляется в реальном времени</span></div>';
   if(!N.ok)return['Топ игроков',head+(N.err&&N.err!=='down'?item('Нет связи',esc(N.err),btn('net:retry','ЕЩЁ РАЗ','green')):N.tries||N.err?item('Сервер не отвечает','Топ работает в приложении (APK) с интернетом.',btn('net:retry','ЕЩЁ РАЗ','green')):'<p style="text-align:center">Подключаюсь к серверу…</p>')];
   if(!N.top){if(!N.topAsked){N.topAsked=true;netSend({t:'top'});}return['Топ игроков',head+'<p style="text-align:center">Загружаю…</p>'];}
+  if(N.viewId)return viewPage();
+  phNeed(N.top.list);
   const medal=['🥇','🥈','🥉'],me=N.top.me,inList=N.top.list.some(p=>p.id===S.uid);
   return['Топ игроков',head+
-    (N.top.list.length?N.top.list.map(p=>item((medal[p.rank-1]||p.rank+'.')+' '+esc(p.name)+(p.id===S.uid?' (ты)':''),'Побед в батле: '+p.wins+' · поражений: '+p.losses)).join(''):'<p style="text-align:center">Пока никто не выиграл. Стань первым!</p>')+
-    (!inList&&me?item('Ты'+(me.rank?': место '+me.rank:''),'Побед в батле: '+me.wins+' · поражений: '+me.losses):'')];
+    (N.top.list.length?N.top.list.map(p=>'<button type="button" class="prow" data-a="net:pl_'+p.id+'">'+phHtml(p.id)+'<div><b>'+(medal[p.rank-1]||p.rank+'.')+' '+flag(p.country)+' '+esc(p.name)+(p.id===S.uid?' (ты)':'')+'</b><p>Побед в батле: '+p.wins+' · поражений: '+p.losses+'</p></div><span class="arr">›</span></button>').join(''):'<p style="text-align:center">Пока никто не выиграл. Стань первым!</p>')+
+    (!inList&&me?'<button type="button" class="prow" data-a="net:pl_'+me.id+'">'+phHtml(me.id)+'<div><b>Ты'+(me.rank?': место '+me.rank:'')+'</b><p>Побед в батле: '+me.wins+' · поражений: '+me.losses+'</p></div><span class="arr">›</span></button>':'')];
 }
 setInterval(()=>{if(state==='page'&&tab==='top'&&N.ok)netSend({t:'top'});},4000);
 const PAGES={
   top:topPage,
+  calves:calvesPage,
+  coop:coopPage,
   profile:profilePage,
   daily(){
     const got=S.day===today(),y=new Date(Date.now()-864e5).toDateString(),n=got?S.streak:(S.day===y?S.streak+1:1),cur=(n-1)%7;
@@ -770,7 +848,7 @@ const PAGES={
       item('Колесо дня',S.wheel===today()?'Крутил. Завтра ещё раз.':'Один бесплатный прокрут в день',btn('spin',S.wheel===today()?'✓':'КРУТИТЬ','green',S.wheel===today()),'','cog')+
       item('Бесплатный кейс',free?'Готов':'Через '+mins+' мин',btn('free',free?'ВЗЯТЬ':'⏳','green',!free),'','case')];},
   chest:()=>['Кейсы',item('Кейсов: '+S.chests,'Берутся из подарков, колеса и магазина. Внутри снаряга, монеты или, очень редко, алмаз.',btn('open','ОТКРЫТЬ','green',!S.chests),'','case')],
-  shop:()=>['Магазин',(S.pirate>Date.now()?item('☠️ Пиратский жетон','Всё бесплатно ещё '+clockStr((S.pirate-Date.now())/1000)+'.'):'')+Object.keys(SHOP).map(k=>{const it=SHOP[k],left=((S.boost[k]||0)-Date.now())/1000;return item(it[0],it[2]+(left>0?' Осталось '+clockStr(left)+'.':''),btn('buy:'+k,S.pirate>Date.now()?'☠️ 0':fmt(it[1]),'green',(S.pirate>Date.now()?0:S.coins<it[1])||(k==='alarm'&&S.sleep<=Date.now())),'',k);}).join('')],
+  shop:()=>['Магазин',item('🐔 Курятник','Рулетка, слоты и яйца на игровые монеты. Раз в день бесплатный завтрак.',btn('p:coop','ЗАЙТИ','green'))+(S.pirate>Date.now()?item('☠️ Пиратский жетон','Всё бесплатно ещё '+clockStr((S.pirate-Date.now())/1000)+'.'):'')+Object.keys(SHOP).map(k=>{const it=SHOP[k],left=((S.boost[k]||0)-Date.now())/1000;return item(it[0],it[2]+(left>0?' Осталось '+clockStr(left)+'.':''),btn('buy:'+k,S.pirate>Date.now()?'☠️ 0':fmt(it[1]),'green',(S.pirate>Date.now()?0:S.coins<it[1])||(k==='alarm'&&S.sleep<=Date.now())),'',k);}).join('')],
   map:()=>['Локации','<p>Каждая следующая локация на 10% длиннее. Долети до портала, и проснёшься в следующей с нуля. Открытые локации можно менять кнопкой «ЛЕТЕТЬ»: у каждой свой прогресс и прокачка. Последняя бесконечная, там ничего не сбрасывается. Кроме плюшек в пузырях встречаются пакости: тёмные пузыри замедляют, переворачивают или тяжелят.</p>'+LOCS.map((l,i)=>{const cur=W.i===i,len=location(i+1);const open=i+1<=S.maxW;return item((cur?'📍 ':open?'✅ ':'🔒 ')+(i+1)+'. '+l.name+' · '+(len.endless?'♾️':len.goal+' м'),(l.snow?'❄️ ':'')+l.who+'. '+l.perk+' Плюшки: '+EXTRA[i].map(k=>BON[k][0]+' '+BON[k][1]).join(', ')+'.',btn('trv:'+i,cur?'ТУТ':open?'ЛЕТЕТЬ':'🔒','green',cur||!open));}).join('')],
   store(){const act=S.ultaUntil>Date.now(),part=S.liters;
     return ['Склад',item('🥛 Молоко','Сегодня доек осталось: '+milkLeft()+' из '+MILK_MAX+'. Одна дойка даёт '+MILK_L+' л, ведро это '+BUCKET+' л.',btn('pen','ДОИТЬ','green'),bar(part,BUCKET,part+' / '+BUCKET+' л'),'bucket')+
@@ -801,8 +879,151 @@ function page(k){
   const old=ui.querySelector('.sheet'),same=old&&old.dataset.k===k,top=same?old.scrollTop:0;
   ui.innerHTML='<div class="abs top"><div class="row">'+wallet()+btn('home','✖','red')+'</div></div><div class="sheet'+(same?' same':'')+'" data-k="'+k+'"><h2>'+title+'</h2>'+html+'</div>';
   ui.querySelector('.sheet').scrollTop=top;
+  if(k==='coop')coopInit();
 }
 
+/* ---------- телята ---------- */
+const CALF_BUY=[300,2000,12000,70000,400000,2.5e6,15e6,100e6],CALF_MAX=40;
+const calfInc=l=>Math.pow(1.25,l-1),calfUp=l=>Math.round(100*Math.pow(1.5,l-1));
+const calfRate=()=>S.calves.reduce((a,l)=>a+calfInc(l),0);
+const fmtR=n=>n>=1e4?fmt(n):String(Math.round(n*10)/10);
+function calfSvg(){return '<svg viewBox="0 0 64 48"><g class="wl"><rect x="2" y="21" width="26" height="4" fill="#a8702f"/><rect x="0" y="10" width="5" height="26" rx="1" fill="#6b7580"/><rect x="-4" y="12" width="6" height="3" fill="#6b7580"/><rect x="-4" y="22" width="6" height="3" fill="#6b7580"/><rect x="-4" y="31" width="6" height="3" fill="#6b7580"/></g>'+
+ '<g class="wr"><rect x="36" y="21" width="26" height="4" fill="#a8702f"/><rect x="59" y="10" width="5" height="26" rx="1" fill="#6b7580"/><rect x="62" y="12" width="6" height="3" fill="#6b7580"/><rect x="62" y="22" width="6" height="3" fill="#6b7580"/><rect x="62" y="31" width="6" height="3" fill="#6b7580"/></g>'+
+ '<ellipse cx="32" cy="32" rx="14" ry="10" fill="#fff"/><ellipse cx="27" cy="30" rx="6" ry="4.5" fill="#6b3d1c"/><circle cx="32" cy="20" r="9" fill="#fff"/><ellipse cx="22" cy="15" rx="5.5" ry="2.6" transform="rotate(-22 22 15)" fill="#6b3d1c"/><ellipse cx="42" cy="15" rx="5.5" ry="2.6" transform="rotate(22 42 15)" fill="#6b3d1c"/>'+
+ '<path d="M25 11 L23 5 L28 9Z M39 11 L41 5 L36 9Z" fill="#f1e2b0"/><circle cx="28" cy="18" r="3.4" fill="#fff" stroke="#222" stroke-width=".8"/><circle cx="36" cy="18.5" r="3" fill="#fff" stroke="#222" stroke-width=".8"/><circle cx="28.6" cy="18.8" r="1.4" fill="#111"/><circle cx="35.4" cy="19.2" r="1.2" fill="#111"/><ellipse cx="32" cy="25" rx="5" ry="3.2" fill="#ff9db8"/></svg>';}
+let calfN=0;
+function walletRefresh(){if(B||(state!=='home'&&state!=='page'))return;const pl=ui.querySelector('.pill');if(pl)pl.outerHTML=wallet();}
+function calfFx(g){
+  const L=$('calfLayer');if(!L||(state!=='home'&&state!=='page'))return;
+  const w=root.clientWidth,h=root.clientHeight,n=Math.min(S.calves.length,3);
+  for(let i=0;i<n;i++)setTimeout(()=>{const e=document.createElement('div');e.className='calf';e.style.setProperty('--w',w+'px');e.style.setProperty('--sy',Math.round(h*(.5+Math.random()*.18))+'px');e.innerHTML=calfSvg();L.appendChild(e);setTimeout(()=>e.remove(),1800);},i*170);
+  setTimeout(()=>{const p=document.createElement('div');p.className='cpop';p.textContent='+'+fmt(g)+' 🪙';L.appendChild(p);setTimeout(()=>p.remove(),1150);if(S.sound)sfx(1300,.07,'square',.05,1700);},1450);
+}
+function calfTick(){
+  const now=Date.now();
+  if(!S.calves.length){S.calfT=now;return;}
+  if(!S.calfT)S.calfT=now;
+  let dt=(now-S.calfT)/1000;S.calfT=now;if(dt<=0)return;
+  const off=dt>4;if(off)dt=Math.min(dt,172800);
+  const x=calfRate()*dt/(off?5:1)+(S.calfFrac||0),g=Math.floor(x);S.calfFrac=x-g;
+  if(g<=0)return;
+  S.coins+=g;
+  if(off){save();flash('🐮 ТЕЛЯТА ПРИНЕСЛИ +'+fmt(g));}
+  else{if(++calfN%5===0)save();calfFx(g);}
+  walletRefresh();
+}
+setInterval(calfTick,1000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){calfTick();save();}else calfTick();});
+function calvesPage(){
+  const n=S.calves.length,rate=calfRate(),nxt=n<CALF_BUY.length?CALF_BUY[n]:0;
+  return['Соседний коровник','<div class="stage"><span class="barnE">🏚️</span><div class="rate">'+fmtR(rate)+' 🪙 / сек</div>'+(n?'<div class="fl">'+calfSvg()+'</div>':'')+'</div>'+
+    '<p style="text-align:center;font-size:12px;margin:0 0 8px">Телята сами летают за монетами и приносят их тебе. Пока тебя нет в игре, они приносят в 5 раз меньше (до 2 дней). Каждая прокачка на 50% дороже и даёт на 25% больше монет.</p>'+
+    S.calves.map((l,i)=>'<div class="item"><div class="cic">'+calfSvg()+'</div><div><b>Телёнок №'+(i+1)+' · ур. '+l+'</b><p>+'+fmtR(calfInc(l))+' / сек, на следующем уровне +'+fmtR(calfInc(l+1))+'</p></div>'+btn('cu:'+i,l>=CALF_MAX?'МАКС':'⬆ '+fmt(calfUp(l)),'green',l>=CALF_MAX||S.coins<calfUp(l))+'</div>').join('')+
+    (nxt?item('Купить телёнка','Из соседнего коровника. +1 монета в секунду.',btn('cb','🪙 '+fmt(nxt),'green',S.coins<nxt)):'<p style="text-align:center">Все телята выкуплены 🎉</p>')];
+}
+function calfAct(a,k){
+  if(a==='cb'){const n=S.calves.length,p=CALF_BUY[n];if(p&&S.coins>=p){S.coins-=p;S.calves.push(1);S.calfT=Date.now();save();flash('🐮 НОВЫЙ ТЕЛЁНОК!');coinSnd();moo(.5);}page(tab);return;}
+  if(a==='cu'){const i=+k,l=S.calves[i];if(l&&l<CALF_MAX&&S.coins>=calfUp(l)){S.coins-=calfUp(l);S.calves[i]++;save();sfx(600,.3,'triangle',.2,1200);flash('ТЕЛЁНОК '+(i+1)+': УР. '+S.calves[i]);}page(tab);}
+}
+/* ---------- победа ---------- */
+function victoryFx(sub){
+  const old=$('vic');if(old)old.remove();
+  const d=document.createElement('div');d.id='vic';let cf='';
+  for(let i=0;i<70;i++)cf+='<i style="left:'+(Math.random()*100).toFixed(1)+'%;background:'+['#ffd23f','#ff5a4d','#5fd0ff','#7CFF6B','#ff7ab8'][i%5]+';animation-delay:'+(Math.random()*1.3).toFixed(2)+'s;animation-duration:'+(2+Math.random()*1.6).toFixed(2)+'s"></i>';
+  d.innerHTML='<div class="rays"></div>'+cf+'<div class="vt"><span>🏆</span>ПОБЕДА!'+(sub?'<small>'+sub+'</small>':'')+'</div>';
+  root.appendChild(d);
+  [523,659,784,1047,784,1047].forEach((f,i)=>sfx(f,.22,'square',.12,0,i*.13));moo(.8);buzz(120);
+  try{burst(hero.position.x,hero.position.y+1,0,0xffd23f,60,10);}catch(e){}
+  setTimeout(()=>d.remove(),3800);
+}
+function coinRain(n){const L=$('calfLayer');if(!L)return;for(let i=0;i<n;i++){const c=document.createElement('i');c.className='cn';c.textContent='🪙';c.style.left=(Math.random()*95).toFixed(1)+'%';c.style.animationDuration=(1.4+Math.random()*1.4).toFixed(2)+'s';c.style.animationDelay=(Math.random()*.7).toFixed(2)+'s';L.appendChild(c);setTimeout(()=>c.remove(),3400);}}
+/* ---------- Курятник (игровые монеты, за деньги не купить) ---------- */
+const CZ_RANKS=['Цыплёнок','Наседка','Петух','Золотой петух','Король курятника'],CZ_XP=[0,3000,30000,300000,3e6,1e15];
+const CZ={bet:100,busy:false,game:'rou',hist:[],rot:0,msg:'',win:false,reels:[0,1,2],eggs:null};
+const czCol=i=>i===0||i===25?'g':(i%2?'w':'b'),czNm={b:'ЧЁРНОЕ',w:'БЕЛОЕ',g:'ЗЕЛЁНОЕ'};
+const czRank=()=>{let r=0;while(S.coop.xp>=CZ_XP[r+1])r++;return r;};
+const SLOT=['🌽','🥚','🐔','🍔','🐄','💎'],SLOT_W=[30,25,20,12,8,5],SLOT_X=[4,6,10,20,40,100];
+function czSym(){let r=Math.random()*100,i=0;while(r>=SLOT_W[i]){r-=SLOT_W[i];i++;}return i;}
+function czClamp(){CZ.bet=Math.max(10,Math.min(Math.floor(CZ.bet)||10,Math.max(10,S.coins)));}
+function coopPage(){return['Курятник','<div id="coop"></div>'];}
+function coopInit(){CZ.busy=false;CZ.msg='';coopDraw();}
+function coopDraw(){
+  const e=$('coop');if(!e)return;czClamp();
+  const r=czRank(),a=CZ_XP[r],b=CZ_XP[r+1],c=S.coop;
+  const tabs='<div class="czt">'+[['rou','🎡 РУЛЕТКА'],['slot','🎰 СЛОТЫ'],['egg','🥚 ЯЙЦА']].map(t=>btn('cz:t_'+t[0],t[1],CZ.game===t[0]?'on':'')).join('')+'</div>';
+  let body='';
+  if(CZ.game==='rou')body='<div class="cwrap"><canvas id="czc" width="280" height="280"></canvas><div class="ptr">🔻</div></div><div class="hist">'+CZ.hist.map(x=>'<i class="'+x+'"></i>').join('')+'</div>';
+  else if(CZ.game==='slot')body='<div class="reels">'+CZ.reels.map(i=>'<div class="reel"><div>'+SLOT[i]+'</div></div>').join('')+'</div><p style="text-align:center;font-size:11px;margin:0">Три одинаковых: 🌽×4 🥚×6 🐔×10 🍔×20 🐄×40 💎×100<br>Пара: ×1.2</p>';
+  else body='<p style="text-align:center;font-size:12px;margin:4px 0">Выбери яйцо: золотое ×2, цыплёнок вернёт ×0.8, тухлое ×0.</p><div class="eggs">'+[0,1,2].map(i=>CZ.eggs?'<button type="button" class="open" data-a="cz:e'+i+'">'+(CZ.eggs[i]===2?'🌟<br>×2':CZ.eggs[i]?'🐥<br>×0.8':'💨<br>×0')+'</button>':btn('cz:e'+i,'🥚')).join('')+'</div>';
+  const act=CZ.game==='rou'?'<div class="cbtns">'+btn('cz:b','⚫ ЧЁРНОЕ<br>×2','cb')+btn('cz:w','⚪ БЕЛОЕ<br>×2','cw')+btn('cz:g','🟢 ЗЕЛЁНОЕ<br>×20','cg')+'</div>':CZ.game==='slot'?btn('cz:spin','🎰 КРУТИТЬ','green'):'';
+  const gift=c.day!==today();
+  e.innerHTML=bar(c.xp-a,Math.min(b-a,1e9),'🐔 '+CZ_RANKS[r]+(r<CZ_RANKS.length-1?' · '+fmt(c.xp)+' / '+fmt(b):''))+tabs+body+
+    '<div class="czr'+(CZ.win?' win':'')+'" id="czr">'+(CZ.msg||'')+'</div>'+
+    '<div class="bets">'+btn('cz:half','½')+'<b id="betv">🪙 '+fmt(CZ.bet)+'</b>'+btn('cz:dbl','×2')+'</div>'+
+    '<div class="chips">'+btn('cz:c1','10')+btn('cz:c2','100')+btn('cz:c3','1K')+btn('cz:c4','10K')+btn('cz:max','ВСЁ','red')+'</div>'+act+
+    (c.streak>1?'<p style="text-align:center;margin:8px 0 0">🔥 Серия побед: '+c.streak+'</p>':'')+
+    item('🌾 Куриный завтрак',gift?'Бесплатные монеты раз в день. Чем выше ранг, тем больше.':'Уже клевал. Приходи завтра.',btn('cz:gift',gift?'ЗАБРАТЬ':'✓','green',!gift))+
+    '<p style="font-size:11px;text-align:center;opacity:.85;margin:8px 0 0">Ставок: '+c.bets+' · выигрышей: '+c.wins+' · рекорд выигрыша: '+fmt(c.best)+'<br>Курятник работает только на игровых монетах. Их нельзя купить за настоящие деньги и вывести.</p>';
+  if(CZ.game==='rou')czWheel(CZ.rot);
+  if(CZ.busy)czLock(true);
+}
+function czLock(on){const e=$('coop');if(e)e.querySelectorAll('button').forEach(b=>b.disabled=on);}
+function czWheel(rot){
+  const c=$('czc');if(!c)return;const g=c.getContext('2d'),n=50,a=Math.PI*2/n;g.clearRect(0,0,280,280);g.save();g.translate(140,140);
+  g.beginPath();g.arc(0,0,138,0,7);g.fillStyle='#7a4a1e';g.fill();
+  for(let i=0;i<n;i++){g.beginPath();g.moveTo(0,0);g.arc(0,0,126,rot+i*a-Math.PI/2-a/2,rot+i*a-Math.PI/2+a/2);g.closePath();const t=czCol(i);g.fillStyle=t==='b'?'#1b1b1b':t==='w'?'#f4f0e6':'#1fae42';g.fill();}
+  g.lineWidth=3;g.strokeStyle='#d6a93a';g.beginPath();g.arc(0,0,126,0,7);g.stroke();
+  g.beginPath();g.arc(0,0,52,0,7);g.fillStyle='#a8702f';g.fill();g.stroke();
+  g.rotate(rot);g.font='44px serif';g.textAlign='center';g.textBaseline='middle';g.fillText('🐔',0,3);g.restore();
+}
+function czStart(){
+  if(CZ.busy)return 0;czClamp();
+  if(S.coins<10){CZ.msg='Нужно хотя бы 10 монет. Лети за ними или посылай телят!';CZ.win=false;const r=$('czr');if(r)r.textContent=CZ.msg;return 0;}
+  CZ.eggs=null;const bet=Math.min(CZ.bet,S.coins);S.coins-=bet;CZ.busy=true;CZ.msg='';czLock(true);walletRefresh();const r=$('czr');if(r)r.textContent='';return bet;
+}
+function czSpin(col){
+  const bet=czStart();if(!bet)return;
+  const t=Math.floor(Math.random()*50),a=Math.PI*2/50,TP=Math.PI*2,r0=CZ.rot%TP,delta=((-t*a-r0)%TP+TP)%TP+TP*6,t0=performance.now(),D=4600;let last=Math.floor(r0/a);
+  const step=now=>{const p=Math.min(1,(now-t0)/D),rot=r0+delta*(1-Math.pow(1-p,3));CZ.rot=rot;czWheel(rot);
+    const tk=Math.floor(rot/a);if(tk!==last){last=tk;if(S.sound)sfx(700+(tk%5)*60,.02,'square',.025);}
+    if(p<1)requestAnimationFrame(step);else{const res=czCol(t),mult=res==='g'?20:2,pay=res===col?bet*mult:0;CZ.hist=[res,...CZ.hist].slice(0,14);
+      czSettle(bet,pay,pay?'ВЫПАЛО '+czNm[res]+'! +'+fmt(pay)+' 🪙':'Выпало '+czNm[res]+'. Курочки склевали '+fmt(bet)+' 🪙',mult);}};
+  requestAnimationFrame(step);
+}
+function czSlot(){
+  const bet=czStart();if(!bet)return;
+  const res=[czSym(),czSym(),czSym()],reels=[...$('coop').querySelectorAll('.reel')];reels.forEach(r=>r.classList.add('spin'));
+  const iv=setInterval(()=>{reels.forEach(r=>{if(r.classList.contains('spin'))r.firstChild.textContent=SLOT[Math.floor(Math.random()*6)];});if(S.sound)sfx(500+Math.random()*300,.02,'square',.02);},90);
+  [1300,1900,2500].forEach((ms,i)=>setTimeout(()=>{if(reels[i]){reels[i].classList.remove('spin');reels[i].firstChild.textContent=SLOT[res[i]];}sfx(300+i*120,.1,'square',.08);
+    if(i===2){clearInterval(iv);CZ.reels=res;const[a,b,c]=res;let mult=0,msg='';
+      if(a===b&&b===c){mult=SLOT_X[a];msg='ТРИ '+SLOT[a]+'! ×'+mult;}else if(a===b||b===c||a===c){mult=1.2;msg='Пара! ×1.2';}
+      const pay=Math.floor(bet*mult);czSettle(bet,pay,pay?msg+' +'+fmt(pay)+' 🪙':'Мимо. Куры в шоке.',mult>=10?20:mult);}},ms));
+}
+function czEgg(i){
+  const bet=czStart();if(!bet)return;
+  const outs=[0,.8,2].sort(()=>Math.random()-.5),bs=[...$('coop').querySelectorAll('.eggs button')];
+  bs.forEach((b,j)=>setTimeout(()=>{b.classList.add('open');b.innerHTML=outs[j]===2?'🌟<br>×2':outs[j]?'🐥<br>×0.8':'💨<br>×0';sfx(400+j*100,.12,'triangle',.1);},j===i?0:800+j*300));
+  setTimeout(()=>{const m=outs[i],pay=Math.floor(bet*m);CZ.eggs=outs;czSettle(bet,pay,m===2?'ЗОЛОТОЕ ЯЙЦО! +'+fmt(pay)+' 🪙':m?'Цыплёнок вернул '+fmt(pay)+' 🪙':'Тухлое яйцо. Фу!',m===2?2:m);},2000);
+}
+function czSettle(bet,pay,msg,mult){
+  const c=S.coop,r0=czRank(),win=pay>bet;c.xp+=bet;c.bets++;S.coins+=pay;
+  if(win){c.wins++;c.streak++;c.best=Math.max(c.best,pay);}else c.streak=0;
+  const r1=czRank();if(r1>r0){const bonus=5000*r1;S.coins+=bonus;setTimeout(()=>{flash('🐔 РАНГ: '+CZ_RANKS[r1]+'! +'+fmt(bonus));coinRain(40);},900);}
+  save();CZ.busy=false;CZ.msg=msg;CZ.win=win;
+  if(win){coinSnd();coinRain(mult>=14?70:22);[660,880,1100].forEach((f,i)=>sfx(f,.15,'triangle',.12,0,i*.1));if(mult>=14)flash('🎉 ДЖЕКПОТ!');buzz(60);}
+  else sfx(170,.35,'sawtooth',.12,80);
+  walletRefresh();coopDraw();
+}
+function coopAct(k){
+  if(k.startsWith('t_')){if(CZ.busy)return;CZ.game=k.slice(2);CZ.msg='';CZ.eggs=null;CZ.win=false;coopDraw();return;}
+  if(k==='b'||k==='w'||k==='g')return czSpin(k);
+  if(k==='spin')return czSlot();
+  if(/^e[0-2]$/.test(k))return czEgg(+k[1]);
+  if(k==='gift'){if(S.coop.day===today())return;const g=200*(czRank()+1);S.coop.day=today();S.coins+=g;save();coinSnd();coinRain(20);flash('🌾 +'+g+' МОНЕТ');walletRefresh();coopDraw();return;}
+  if(CZ.busy)return;
+  const m={half:()=>CZ.bet=Math.floor(CZ.bet/2),dbl:()=>CZ.bet*=2,max:()=>CZ.bet=S.coins,c1:()=>CZ.bet=10,c2:()=>CZ.bet=100,c3:()=>CZ.bet=1000,c4:()=>CZ.bet=10000};
+  if(m[k]){m[k]();czClamp();const v=$('betv');if(v)v.textContent='🪙 '+fmt(CZ.bet);}
+}
 /* ---------- батл ---------- */
 const BOTS=[['Бот Гена',270,15,'cowboy'],['Бот Машка',200,25,'pink'],['Бот Жора',140,40,'night']];
 const clockStr=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
@@ -826,7 +1047,7 @@ function battleTick(dt){
 function battleEnd(win){
   const t=S.bt;B.live=false;state='bend';joy.hidden=true;pid=null;$('dist').hidden=true;
   let title,text;
-  if(win){t.wins++;t.points+=B.bot.pts;t.best=t.best?Math.min(t.best,B.time):B.time;title='ПОБЕДА!';text='Ты долетел до базы соперника за '+clockStr(B.time)+'. +'+B.bot.pts+' очков.';}
+  if(win){t.wins++;t.points+=B.bot.pts;t.best=t.best?Math.min(t.best,B.time):B.time;victoryFx('+'+B.bot.pts+' очков');title='ПОБЕДА!';text='Ты долетел до базы соперника за '+clockStr(B.time)+'. +'+B.bot.pts+' очков.';}
   else{t.losses++;t.points=Math.max(0,t.points-15);title='ПОРАЖЕНИЕ';text=B.bot.name+' первым долетел до твоей базы. Минус 15 очков.';}
   save();
   ui.innerHTML='<div class="sheet" style="top:auto"><h2>'+title+'</h2><p style="text-align:center">'+text+'</p>'+btn('bexit','ВЫЙТИ ИЗ БАТЛА','green')+'</div>';
@@ -1106,7 +1327,7 @@ function connect(){
   let ws;try{ws=new WebSocket(SERVER.replace(/^http/,'ws')+'/ws');}catch(e){N.err='blocked';netRender();return;}
   N.ws=ws;
   const timer=setTimeout(()=>ws.close(),8000);
-  ws.onopen=()=>{clearTimeout(timer);ws.send(JSON.stringify({t:'auth',id:S.uid,key:S.ukey,name:S.nick,skin:S.skin,stats:{world:S.world,far:S.far,level:S.lvl}}));};
+  ws.onopen=()=>{clearTimeout(timer);ws.send(JSON.stringify({t:'auth',id:S.uid,key:S.ukey,name:S.nick,skin:S.skin,stats:{country:S.country,world:S.world,far:S.far,level:S.lvl}}));};
   ws.onmessage=e=>{let m;try{m=JSON.parse(e.data);}catch(err){return;}netMessage(m);};
   ws.onclose=()=>{clearTimeout(timer);if(N.ws!==ws)return;N.ws=null;N.ok=false;N.wait=null;N.tries++;N.err=N.off?'':'down';netRender();
     if(netWanted())setTimeout(()=>{if(netWanted())connect();},Math.min(10000,1500*N.tries));};
@@ -1121,7 +1342,7 @@ function netMessage(m){
   switch(m.t){
     case 'hello':N.ok=true;N.tries=0;N.err='';N.me=m.me;N.online=m.online;
       if(m.me.reg){S.nick=m.me.name;S.reg=1;}else S.reg=0;
-      if(!S.country&&COUNTRIES[m.cc])S.country=m.cc;save();break;
+      if(!S.country&&COUNTRIES[m.cc])S.country=m.cc;save();sendPhoto();break;
     case 'reg':N.regWait=false;if(m.ok){if(N.renWait){S.gems-=50;N.renaming=false;}N.renWait=false;N.me=m.me;S.nick=m.me.name;S.reg=1;N.regErr='';save();flash('НИК ТВОЙ!');sfx(880,.5,'triangle',.2,1760);}else{N.renWait=false;N.regErr=m.m;}
       if(document.activeElement)document.activeElement.blur();break;
     case 'pong':N.online=m.online;return;
@@ -1129,6 +1350,9 @@ function netMessage(m){
     case 'waiting':N.wait=m;N.err='';break;
     case 'err':N.err=m.m;break;
     case 'top':N.top=m;N.topAsked=false;N.me=m.me;break;
+    case 'photos':for(const id in m.map)AVA[id]=m.map[id];break;
+    case 'player':N.view=m.player;break;
+    case 'photoOk':if(N.me)N.me.pv=m.pv;return;
     case 'replaced':N.off=true;N.err='Игра открыта в другом месте.';break;
     case 'denied':N.off=true;N.err='Сервер не узнал этот телефон.';break;
     case 'start':netStart(m);return;
@@ -1168,7 +1392,7 @@ function netOver(m){
   if(!B||!B.net||B.net.mid!==m.mid||B.net.over)return;
   B.net.over=true;B.live=false;state='bend';joy.hidden=true;pid=null;$('dist').hidden=true;$('timer').hidden=true;N.me=m.me;
   if(!m.win&&!m.draw){S.netLosses++;save();}
-  if(m.win){S.netWins++;S.coins+=500;if(S.netWins%5===0)S.gems++;save();show3d({kind:'item',item:'cup',title:'ПОБЕДА!',text:'+500 монет'});}
+  if(m.win){S.netWins++;S.coins+=500;if(S.netWins%5===0)S.gems++;save();victoryFx('+500 монет');}
   const why=m.reason==='left'?(m.win?'Соперник сбежал.':m.draw?'Матч прерван.':'Ты вышел из матча.'):m.reason==='timeout'?'Время вышло.':m.win?'Ты первый долетел до базы соперника за '+clockStr(m.time)+'.':esc(m.opp.name)+' первым долетел до твоей базы.';
   ui.innerHTML='<div class="sheet" style="top:auto"><h2>'+(m.draw?'НИЧЬЯ':m.win?'ПОБЕДА!':'ПОРАЖЕНИЕ')+'</h2><p style="text-align:center">'+why+(m.win?' Приз: 500 монет.':'')+'<br>Твой рейтинг: '+m.me.points+' очков, место '+m.me.rank+'.</p><div style="display:grid;gap:10px"><button type="button" id="again" class="green" data-a="net:again">РЕВАНШ</button>'+btn('bexit','ВЫЙТИ')+'</div></div>';
   moo();sfx(m.win?880:200,.6,'triangle',.2,m.win?1760:80);
@@ -1191,6 +1415,8 @@ function netClick(k){
   if(k==='join'){const c=$('code').value.trim();if(c)netSend({t:'join',code:c,skin:S.skin});return;}
   if(k==='top'){N.top=null;netSend({t:'top'});return;}
   if(k==='back'){N.top=null;netRender();}
+  if(k==='vback'){N.view=null;N.viewId=null;netRender();return;}
+  if(k.startsWith('pl_')){N.view=null;N.viewId=k.slice(3);netSend({t:'player',id:N.viewId});netRender();return;}
 }
 function onlinePage(){
   if(!N.ws&&!N.off&&!N.err){setTimeout(connect);}
@@ -1466,7 +1692,9 @@ ui.addEventListener('click',e=>{
   if(a==='home'){home();return;}
   if(a==='aim'){aimScreen();return;}
   if(a==='pen'){penScreen();return;}
-  if(a==='p'){if(k==='top'){N.top=null;N.topAsked=false;}page(k);return;}
+  if(a==='p'){if(k==='top'){N.top=null;N.topAsked=false;N.view=null;N.viewId=null;}page(k);return;}
+  if(a==='cz'){coopAct(k);return;}
+  if(a==='cb'||a==='cu'){calfAct(a,k);return;}
   if(a==='revive'){revive();return;}
   if(a==='battle'){startBattle(k);return;}
   if(a==='bexit'){leaveBattle();return;}
