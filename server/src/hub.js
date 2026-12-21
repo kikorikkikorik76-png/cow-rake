@@ -7,6 +7,11 @@ const MIN_RUN = 12000;    // быстрее долететь до портала
 const AWAY = 20000;       // сколько ждём отключившегося
 const MAX_MATCH = 15 * 60000;
 
+/* Админ: игрок с этим ником (ник уникален и защищён ключом телефона). Меняется здесь. */
+const ADMIN_NICK = 'Абобус228';
+const EVENTS = ['green', 'jackpot', 'egg', 'calves', 'coins', 'shop'];
+const CORS = {'access-control-allow-origin': '*', 'content-type': 'application/json', 'cache-control': 'no-store'};
+
 const hex = buf => Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, '0')).join('');
 const sha = async s => hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
 const cleanName = s => String(s || '').replace(/[\u0000-\u001f<>&"'`​-‏‪-‮]/g, '').trim().slice(0, 16) || 'Корова';
@@ -27,8 +32,12 @@ export class Hub {
     this.queue = null;         // id ожидающего соперника
     this.subs = new Set();     // кто смотрит топ
     this.pushT = null;
+    this.ev = new Map();       // id события -> до какого времени (мс)
+    this.gift = null;          // {id, amount, until}
     this.nicks = new Map();    // ключ занятого ника -> id
     ctx.blockConcurrencyWhile(async () => {
+      const saved = await this.storage.get('ev');
+      if (saved) { this.ev = new Map(saved.ev || []); this.gift = saved.gift || null; }
       for (const [k, v] of await this.storage.list({prefix: 'p:'})) {
         this.players.set(k.slice(2), v);
         if (v.reg) this.nicks.set(nickKey(v.name), k.slice(2));
@@ -39,11 +48,32 @@ export class Hub {
   async fetch(req) {
     const url = new URL(req.url);
     if (url.pathname === '/') return new Response('{"app":"cow-rake","ready":true}', {headers: {'content-type': 'application/json'}});
+    if (url.pathname === '/ev') return new Response(JSON.stringify(this.evMsg()), {headers: CORS});
     if (url.pathname !== '/ws' || req.headers.get('upgrade') !== 'websocket') return new Response('not found', {status: 404});
     const [client, server] = Object.values(new WebSocketPair());
     server.accept();
     this.connect(server, String(req.headers.get('cf-ipcountry') || ''));
     return new Response(null, {status: 101, webSocket: client});
+  }
+
+  isAdmin(id) { const p = this.players.get(id); return !!(p && p.reg && nickKey(p.name) === nickKey(ADMIN_NICK)); }
+  evMsg() {
+    const now = Date.now(), ev = [];
+    for (const [id, until] of this.ev) if (until > now) ev.push({id, left: Math.ceil((until - now) / 1000)});
+    const g = this.gift && this.gift.until > now ? {id: this.gift.id, amount: this.gift.amount, left: Math.ceil((this.gift.until - now) / 1000)} : null;
+    return {t: 'ev', ev, gift: g};
+  }
+  evSave() { this.storage.put('ev', {ev: [...this.ev], gift: this.gift}); }
+  admin(id, msg) {
+    if (!this.isAdmin(id)) return;
+    const now = Date.now(), name = String(msg.ev || '');
+    if (msg.op === 'on' && EVENTS.includes(name)) this.ev.set(name, now + Math.max(1, Math.min(1440, +msg.min || 1)) * 60000);
+    else if (msg.op === 'off') this.ev.delete(name);
+    else if (msg.op === 'alloff') { this.ev.clear(); this.gift = null; }
+    else if (msg.op === 'gift') this.gift = {id: String(now), amount: Math.max(1, Math.min(1e9, Math.floor(+msg.amount) || 0)), until: now + 10 * 60000};
+    else return;
+    this.evSave();
+    this.to(id, this.evMsg());
   }
 
   connect(ws, cc) {
@@ -115,7 +145,7 @@ export class Hub {
   async register(id, raw) {
     const p = this.players.get(id), name = String(raw || '');
     const no = m => this.to(id, {t: 'reg', ok: false, m});
-    if (p.reg) return this.to(id, {t: 'reg', ok: true, me: this.card(id)});
+    if (p.reg) return this.to(id, {t: 'reg', ok: true, me: this.card(id), admin: this.isAdmin(id)});
     if (!NICK_RE.test(name)) return no('От 3 до 16 символов: буквы, цифры, _ и точка.');
     const key = nickKey(name);
     if (this.nicks.has(key) || /^(bot|бот)/i.test(name)) return no('Этот ник уже занят.');
@@ -124,7 +154,7 @@ export class Hub {
     p.reg = true;
     await this.storage.put('p:' + id, p);
     this.pushTop();
-    this.to(id, {t: 'reg', ok: true, me: this.card(id)});
+    this.to(id, {t: 'reg', ok: true, me: this.card(id), admin: this.isAdmin(id)});
   }
 
   async rename(id, raw) {
@@ -139,11 +169,12 @@ export class Hub {
     p.name = name;
     await this.storage.put('p:' + id, p);
     this.pushTop();
-    this.to(id, {t: 'reg', ok: true, me: this.card(id)});
+    this.to(id, {t: 'reg', ok: true, me: this.card(id), admin: this.isAdmin(id)});
   }
 
   hello(id, cc) {
-    this.to(id, {t: 'hello', me: this.card(id), online: this.socks.size, cc});
+    this.to(id, {t: 'hello', me: this.card(id), online: this.socks.size, cc, admin: this.isAdmin(id)});
+    this.to(id, this.evMsg());
     const m = this.matches.get(id);
     if (m && !m.over) {
       clearTimeout(m.away.get(id));
@@ -273,6 +304,7 @@ export class Hub {
       }
       case 'leave': this.leave(id); return this.to(id, {t: 'idle'});
       case 'top': this.subs.add(id); return this.to(id, this.topMsg(id));
+      case 'adm': this.admin(id, msg); return;
       case 'photo': {
         const d = String(msg.data || ''), p = this.players.get(id);
         if (!p || d.length > 8000 || !/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(d)) return;

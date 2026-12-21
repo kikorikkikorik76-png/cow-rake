@@ -103,6 +103,7 @@ button.prow div{flex:1;min-width:0}button.prow p{margin:2px 0 0;font-size:12px;o
 .eggs button:nth-child(2){animation-delay:.25s}.eggs button:nth-child(3){animation-delay:.5s}
 .eggs button.open{animation:eop .6s ease both;font-size:30px;line-height:1.1}
 @keyframes egw{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}@keyframes eop{0%{transform:scale(1) rotate(0)}40%{transform:scale(1.3) rotate(18deg)}100%{transform:scale(1) rotate(0)}}
+#evbar{position:absolute;left:0;right:0;top:0;z-index:9;text-align:center;font:400 10px/15px var(--display);color:#fff;background:linear-gradient(90deg,#ff3d77,#ffb800,#2ecc71,#2e9bff,#b84dff);text-shadow:0 1px 2px #000;pointer-events:none;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #fps{position:absolute;left:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:5;font:700 13px monospace;color:#7CFF6B;background:rgba(0,0,0,.55);padding:3px 7px;border-radius:6px;pointer-events:none}
 #flash.on{animation:pop 1.2s ease-out}
 @keyframes pop{0%{opacity:0;transform:scale(.5)}15%{opacity:1;transform:scale(1.15)}75%{opacity:1;transform:scale(1)}100%{opacity:0}}
@@ -202,6 +203,7 @@ button.red{background:repeating-linear-gradient(90deg,#0000 0 26px,#0002 26px 28
   <div id="flash" class="out" aria-live="polite"></div>
   <div id="fps" hidden></div>
   <div id="calfLayer"></div>
+  <div id="evbar" hidden></div>
   <div id="dist" class="out" hidden></div>
   <div id="ulta" hidden></div><div id="timer" class="out" hidden></div>
   <div class="joy" id="joy" hidden><i id="knob"></i></div>
@@ -275,7 +277,7 @@ function location(n){const i=clamp(n-1,0,LOCS.length-1),endless=i===LOCS.length-
   return Object.assign({grav:1,i,endless,goal:endless?Infinity:Math.round(900*Math.pow(1.1,i))},LOCS[i]);}
 let W,B=null; /* B: профиль текущего батла, нигде не сохраняется */
 const R=()=>B||S;
-const DEF={bt:{wins:0,losses:0,points:1000,best:0,p1:0,p2:0},world:1,topLvl:1,full:50,fedAt:0,milk:0,milkAt:0,wheel:'',freeAt:0,boost:{},coins:0,gems:2,cow:1,sling:1,inc:1,lvl:1,food:0,sleep:0,free:0,best:0,runs:0,wins:0,eaten:0,chests:0,opened:0,league:1,skin:'classic',skins:['classic'],items:[],eq:{},quests:null,qdone:0,day:'',streak:0,sound:1,vib:1,inv:0,hq:1,milkDay:'',milkN:0,liters:0,litersAll:0,buckets:0,ultaUntil:0,moos:0,chickAll:0,far:0,ach:[],uid:'',ukey:'',nick:'',netWins:0,netLosses:0,reg:0,photo:'',country:'',v:1,maxW:1,ws:{},pirate:0,gfx:2,dist:3,music:1,fps:0,calves:[],calfT:0,calfFrac:0,coop:{xp:0,bets:0,wins:0,streak:0,best:0,day:''},photoUp:''};
+const DEF={bt:{wins:0,losses:0,points:1000,best:0,p1:0,p2:0},world:1,topLvl:1,full:50,fedAt:0,milk:0,milkAt:0,wheel:'',freeAt:0,boost:{},coins:0,gems:2,cow:1,sling:1,inc:1,lvl:1,food:0,sleep:0,free:0,best:0,runs:0,wins:0,eaten:0,chests:0,opened:0,league:1,skin:'classic',skins:['classic'],items:[],eq:{},quests:null,qdone:0,day:'',streak:0,sound:1,vib:1,inv:0,hq:1,milkDay:'',milkN:0,liters:0,litersAll:0,buckets:0,ultaUntil:0,moos:0,chickAll:0,far:0,ach:[],uid:'',ukey:'',nick:'',netWins:0,netLosses:0,reg:0,photo:'',country:'',v:1,maxW:1,ws:{},pirate:0,gfx:2,dist:3,music:1,fps:0,calves:[],calfT:0,calfFrac:0,coop:{xp:0,bets:0,wins:0,streak:0,best:0,day:''},photoUp:'',isAdmin:0,giftSeen:''};
 let S=JSON.parse(JSON.stringify(DEF));
 try{const d=JSON.parse(localStorage.getItem('cowSave4'));if(d){Object.assign(S,d);if(!d.v){if(S.world>=5)S.world+=4;S.maxW=S.world;}}
   else{const o=JSON.parse(localStorage.getItem('cowSave3'));if(o){S.coins=o.coins||0;S.skins=o.skins||S.skins;S.skin=o.skin||'classic';}}}catch(e){}
@@ -839,6 +841,7 @@ const PAGES={
   top:topPage,
   calves:calvesPage,
   coop:coopPage,
+  admin:adminPage,
   profile:profilePage,
   daily(){
     const got=S.day===today(),y=new Date(Date.now()-864e5).toDateString(),n=got?S.streak:(S.day===y?S.streak+1:1),cur=(n-1)%7;
@@ -848,7 +851,7 @@ const PAGES={
       item('Колесо дня',S.wheel===today()?'Крутил. Завтра ещё раз.':'Один бесплатный прокрут в день',btn('spin',S.wheel===today()?'✓':'КРУТИТЬ','green',S.wheel===today()),'','cog')+
       item('Бесплатный кейс',free?'Готов':'Через '+mins+' мин',btn('free',free?'ВЗЯТЬ':'⏳','green',!free),'','case')];},
   chest:()=>['Кейсы',item('Кейсов: '+S.chests,'Берутся из подарков, колеса и магазина. Внутри снаряга, монеты или, очень редко, алмаз.',btn('open','ОТКРЫТЬ','green',!S.chests),'','case')],
-  shop:()=>['Магазин',item('🐔 Курятник','Рулетка, слоты и яйца на игровые монеты. Раз в день бесплатный завтрак.',btn('p:coop','ЗАЙТИ','green'))+(S.pirate>Date.now()?item('☠️ Пиратский жетон','Всё бесплатно ещё '+clockStr((S.pirate-Date.now())/1000)+'.'):'')+Object.keys(SHOP).map(k=>{const it=SHOP[k],left=((S.boost[k]||0)-Date.now())/1000;return item(it[0],it[2]+(left>0?' Осталось '+clockStr(left)+'.':''),btn('buy:'+k,S.pirate>Date.now()?'☠️ 0':fmt(it[1]),'green',(S.pirate>Date.now()?0:S.coins<it[1])||(k==='alarm'&&S.sleep<=Date.now())),'',k);}).join('')],
+  shop:()=>['Магазин',item('🐔 Курятник','Рулетка, слоты и яйца на игровые монеты. Раз в день бесплатный завтрак.',btn('p:coop','ЗАЙТИ','green'))+(S.pirate>Date.now()?item('☠️ Пиратский жетон','Всё бесплатно ещё '+clockStr((S.pirate-Date.now())/1000)+'.'):'')+Object.keys(SHOP).map(k=>{const it=SHOP[k],left=((S.boost[k]||0)-Date.now())/1000;return item(it[0],it[2]+(left>0?' Осталось '+clockStr(left)+'.':''),btn('buy:'+k,shopFree()?'☠️ 0':fmt(it[1]),'green',(shopFree()?0:S.coins<it[1])||(k==='alarm'&&S.sleep<=Date.now())),'',k);}).join('')],
   map:()=>['Локации','<p>Каждая следующая локация на 10% длиннее. Долети до портала, и проснёшься в следующей с нуля. Открытые локации можно менять кнопкой «ЛЕТЕТЬ»: у каждой свой прогресс и прокачка. Последняя бесконечная, там ничего не сбрасывается. Кроме плюшек в пузырях встречаются пакости: тёмные пузыри замедляют, переворачивают или тяжелят.</p>'+LOCS.map((l,i)=>{const cur=W.i===i,len=location(i+1);const open=i+1<=S.maxW;return item((cur?'📍 ':open?'✅ ':'🔒 ')+(i+1)+'. '+l.name+' · '+(len.endless?'♾️':len.goal+' м'),(l.snow?'❄️ ':'')+l.who+'. '+l.perk+' Плюшки: '+EXTRA[i].map(k=>BON[k][0]+' '+BON[k][1]).join(', ')+'.',btn('trv:'+i,cur?'ТУТ':open?'ЛЕТЕТЬ':'🔒','green',cur||!open));}).join('')],
   store(){const act=S.ultaUntil>Date.now(),part=S.liters;
     return ['Склад',item('🥛 Молоко','Сегодня доек осталось: '+milkLeft()+' из '+MILK_MAX+'. Одна дойка даёт '+MILK_L+' л, ведро это '+BUCKET+' л.',btn('pen','ДОИТЬ','green'),bar(part,BUCKET,part+' / '+BUCKET+' л'),'bucket')+
@@ -870,7 +873,7 @@ const PAGES={
       '<h2>Инвентарь</h2>'+(S.items.length?'<div class="grid4">'+S.items.map(id=>btn('eq:'+id,'<b>'+ITEMS[id][1]+'</b>'+ITEMS[id][2],S.eq[ITEMS[id][0]]===id?'green':'')).join('')+'</div>':'<p>Пусто. Снаряга лежит в сундуках.</p>')];},
   quests:()=>['Задания',S.quests.map((q,i)=>item(q.name+': '+q.goal,'Награда: '+q.coins+' монет'+(q.gems?' и 💎 1':''),btn('q:'+i,'ЗАБРАТЬ','green',q.prog<q.goal),bar(q.prog,q.goal,Math.min(q.prog,q.goal)+' / '+q.goal),q.gems?'gem':'scroll')).join('')],
   settings:()=>['Настройки',[['sound','Звуки'],['vib','Вибрация'],['inv','Инверсия по Y (джойстик вниз = корова вверх)']].map(([k,t])=>item(t,S[k]?'Включено':'Выключено',btn('set:'+k,S[k]?'ВЫКЛ':'ВКЛ'))).join('')+
-    item('Музыка и звуки фона',S.music?'Включено':'Выключено',btn('set:music',S.music?'ВЫКЛ':'ВКЛ'))+item('Счётчик FPS',S.fps?'Показывается в левом нижнем углу':'Скрыт',btn('set:fps',S.fps?'СКРЫТЬ':'ПОКАЗАТЬ'))+item('Графика',GFX[S.gfx].n+(S.gfx===0?' · меньше всего лагов':''),btn('gfx','СМЕНИТЬ'))+item('Дальность прорисовки',DISTN[S.dist]+' · '+fogDist()+' м'+(fogDist()<DIST[S.dist]?' (ограничена графикой)':''),btn('dst','СМЕНИТЬ'))+item('Сбросить всё','Прогресс пропадёт',btn('reset',sure?'ТОЧНО?':'СБРОС','red'))+
+    (S.isAdmin?item('🛠 Админка','События для всех игроков',btn('p:admin','ОТКРЫТЬ','green')):'')+item('Музыка и звуки фона',S.music?'Включено':'Выключено',btn('set:music',S.music?'ВЫКЛ':'ВКЛ'))+item('Счётчик FPS',S.fps?'Показывается в левом нижнем углу':'Скрыт',btn('set:fps',S.fps?'СКРЫТЬ':'ПОКАЗАТЬ'))+item('Графика',GFX[S.gfx].n+(S.gfx===0?' · меньше всего лагов':''),btn('gfx','СМЕНИТЬ'))+item('Дальность прорисовки',DISTN[S.dist]+' · '+fogDist()+' м'+(fogDist()<DIST[S.dist]?' (ограничена графикой)':''),btn('dst','СМЕНИТЬ'))+item('Сбросить всё','Прогресс пропадёт',btn('reset',sure?'ТОЧНО?':'СБРОС','red'))+
     item('Авторы модель',"Корова, фермер, пёс, амбар, мельница, стога, пугало, трактор, шар, курица: Polyfork (polyfork.dev), CC BY 4.0, головы увеличены. Ковбой, начальник тюряги, крыса, кактус, перекати-поле, решётка, унитаз, офис шерифа, мигалка: Polyfork, CC BY 4.0. Астронавт, пришелец, ракета, метеор, еда, деревья, сундук, монета, бургер, забор: Quaternius и Kenney, CC0. Мычание: felix.blume (freesound.org), CC0, из набора ESC-50.")]
 };
 let sure=false,sureQ=false;
@@ -880,12 +883,13 @@ function page(k){
   ui.innerHTML='<div class="abs top"><div class="row">'+wallet()+btn('home','✖','red')+'</div></div><div class="sheet'+(same?' same':'')+'" data-k="'+k+'"><h2>'+title+'</h2>'+html+'</div>';
   ui.querySelector('.sheet').scrollTop=top;
   if(k==='coop')coopInit();
+  if(k==='settings'&&!N.ws&&!N.off&&!N.err)setTimeout(connect);
 }
 
 /* ---------- телята ---------- */
 const CALF_BUY=[300,2000,12000,70000,400000,2.5e6,15e6,100e6],CALF_MAX=40;
 const calfInc=l=>Math.pow(1.25,l-1),calfUp=l=>Math.round(100*Math.pow(1.5,l-1));
-const calfRate=()=>S.calves.reduce((a,l)=>a+calfInc(l),0);
+const calfRate=()=>S.calves.reduce((a,l)=>a+calfInc(l),0)*(evOn('calves')?10:1);
 const fmtR=n=>n>=1e4?fmt(n):String(Math.round(n*10)/10);
 function calfSvg(){return '<svg viewBox="0 0 64 48"><g class="wl"><rect x="2" y="21" width="26" height="4" fill="#a8702f"/><rect x="0" y="10" width="5" height="26" rx="1" fill="#6b7580"/><rect x="-4" y="12" width="6" height="3" fill="#6b7580"/><rect x="-4" y="22" width="6" height="3" fill="#6b7580"/><rect x="-4" y="31" width="6" height="3" fill="#6b7580"/></g>'+
  '<g class="wr"><rect x="36" y="21" width="26" height="4" fill="#a8702f"/><rect x="59" y="10" width="5" height="26" rx="1" fill="#6b7580"/><rect x="62" y="12" width="6" height="3" fill="#6b7580"/><rect x="62" y="22" width="6" height="3" fill="#6b7580"/><rect x="62" y="31" width="6" height="3" fill="#6b7580"/></g>'+
@@ -983,7 +987,7 @@ function czStart(){
 }
 function czSpin(col){
   const bet=czStart();if(!bet)return;
-  const t=Math.floor(Math.random()*50),a=Math.PI*2/50,TP=Math.PI*2,r0=CZ.rot%TP,delta=((-t*a-r0)%TP+TP)%TP+TP*6,t0=performance.now(),D=4600;let last=Math.floor(r0/a);
+  const t=evOn('green')?(Math.random()<.5?0:25):Math.floor(Math.random()*50),a=Math.PI*2/50,TP=Math.PI*2,r0=CZ.rot%TP,delta=((-t*a-r0)%TP+TP)%TP+TP*6,t0=performance.now(),D=4600;let last=Math.floor(r0/a);
   const step=now=>{const p=Math.min(1,(now-t0)/D),rot=r0+delta*(1-Math.pow(1-p,3));CZ.rot=rot;czWheel(rot);
     const tk=Math.floor(rot/a);if(tk!==last){last=tk;if(S.sound)sfx(700+(tk%5)*60,.02,'square',.025);}
     if(p<1)requestAnimationFrame(step);else{const res=czCol(t),mult=res==='g'?20:2,pay=res===col?bet*mult:0;CZ.hist=[res,...CZ.hist].slice(0,14);
@@ -992,7 +996,7 @@ function czSpin(col){
 }
 function czSlot(){
   const bet=czStart();if(!bet)return;
-  const res=[czSym(),czSym(),czSym()],reels=[...$('coop').querySelectorAll('.reel')];reels.forEach(r=>r.classList.add('spin'));
+  const res=evOn('jackpot')?[5,5,5]:[czSym(),czSym(),czSym()],reels=[...$('coop').querySelectorAll('.reel')];reels.forEach(r=>r.classList.add('spin'));
   const iv=setInterval(()=>{reels.forEach(r=>{if(r.classList.contains('spin'))r.firstChild.textContent=SLOT[Math.floor(Math.random()*6)];});if(S.sound)sfx(500+Math.random()*300,.02,'square',.02);},90);
   [1300,1900,2500].forEach((ms,i)=>setTimeout(()=>{if(reels[i]){reels[i].classList.remove('spin');reels[i].firstChild.textContent=SLOT[res[i]];}sfx(300+i*120,.1,'square',.08);
     if(i===2){clearInterval(iv);CZ.reels=res;const[a,b,c]=res;let mult=0,msg='';
@@ -1001,7 +1005,7 @@ function czSlot(){
 }
 function czEgg(i){
   const bet=czStart();if(!bet)return;
-  const outs=[0,.8,2].sort(()=>Math.random()-.5),bs=[...$('coop').querySelectorAll('.eggs button')];
+  let outs=[0,.8,2].sort(()=>Math.random()-.5);if(evOn('egg')){outs=[0,0,0];outs[i]=2;}const bs=[...$('coop').querySelectorAll('.eggs button')];
   bs.forEach((b,j)=>setTimeout(()=>{b.classList.add('open');b.innerHTML=outs[j]===2?'🌟<br>×2':outs[j]?'🐥<br>×0.8':'💨<br>×0';sfx(400+j*100,.12,'triangle',.1);},j===i?0:800+j*300));
   setTimeout(()=>{const m=outs[i],pay=Math.floor(bet*m);CZ.eggs=outs;czSettle(bet,pay,m===2?'ЗОЛОТОЕ ЯЙЦО! +'+fmt(pay)+' 🪙':m?'Цыплёнок вернул '+fmt(pay)+' 🪙':'Тухлое яйцо. Фу!',m===2?2:m);},2000);
 }
@@ -1023,6 +1027,40 @@ function coopAct(k){
   if(CZ.busy)return;
   const m={half:()=>CZ.bet=Math.floor(CZ.bet/2),dbl:()=>CZ.bet*=2,max:()=>CZ.bet=S.coins,c1:()=>CZ.bet=10,c2:()=>CZ.bet=100,c3:()=>CZ.bet=1000,c4:()=>CZ.bet=10000};
   if(m[k]){m[k]();czClamp();const v=$('betv');if(v)v.textContent='🪙 '+fmt(CZ.bet);}
+}
+/* ---------- события от админа ---------- */
+const EVN={green:'🟢 Рулетка: всегда зелёное',jackpot:'💎 Слоты: всегда джекпот',egg:'🌟 Яйца: всегда золотое',calves:'🐮 Телята ×10',coins:'🪙 Монеты за полёт ×5',shop:'🛒 Магазин бесплатно'};
+let EV={};
+const evOn=id=>(EV[id]||0)>Date.now();
+const shopFree=()=>S.pirate>Date.now()||evOn('shop');
+function evApply(m){
+  EV={};for(const e of m.ev||[])EV[e.id]=Date.now()+e.left*1000;
+  if(m.gift&&S.giftSeen!==m.gift.id){S.giftSeen=m.gift.id;S.coins+=m.gift.amount;save();flash('🎁 ПОДАРОК ОТ АДМИНА +'+fmt(m.gift.amount));coinRain(40);coinSnd();walletRefresh();}
+  evBar();
+}
+function evBar(){const e=$('evbar');if(!e)return;const now=Date.now(),a=Object.keys(EV).filter(k=>EV[k]>now&&EVN[k]).map(k=>EVN[k]+' '+clockStr((EV[k]-now)/1000));e.hidden=!a.length;if(a.length)e.textContent='🎉 СОБЫТИЕ: '+a.join(' · ');}
+setInterval(evBar,1000);
+function evPoll(){if(document.hidden)return;fetch(SERVER+'/ev',{cache:'no-store'}).then(r=>r.json()).then(evApply).catch(()=>{});}
+setTimeout(evPoll,2500);setInterval(evPoll,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)evPoll();});
+const ADM={min:5};
+function adminPage(){
+  if(!N.ws&&!N.off&&!N.err){setTimeout(connect);}
+  if(!N.ok)return['Админка','<p style="text-align:center">Подключаюсь к серверу…</p>'+btn('net:retry','ЕЩЁ РАЗ')];
+  if(!N.admin)return['Админка','<p style="text-align:center">Нет доступа.</p>'];
+  const now=Date.now();
+  return['Админка','<p style="text-align:center;font-size:12px;margin:0 0 6px">События видят ВСЕ игроки сразу (обновление до 15 секунд). Длительность:</p>'+
+    '<div class="chips">'+[1,5,30,60].map(m=>btn('ad:min_'+m,m+' мин',ADM.min===m?'green':'')).join('')+'</div>'+
+    Object.keys(EVN).map(k=>{const on=EV[k]>now;return item(EVN[k],on?'Идёт ещё '+clockStr((EV[k]-now)/1000):'Выключено',on?btn('ad:off_'+k,'ВЫКЛ','red'):btn('ad:on_'+k,'ВКЛ','green'));}).join('')+
+    item('🎁 Подарок всем','Каждый онлайн игрок один раз получит монеты',btn('ad:gift_1000','1K')+btn('ad:gift_100000','100K')+btn('ad:gift_10000000','10M'))+
+    btn('ad:alloff','ВЫКЛЮЧИТЬ ВСЁ','red')];
+}
+function adminAct(k){
+  const i=k.indexOf('_'),op=i<0?k:k.slice(0,i),v=i<0?'':k.slice(i+1);
+  if(op==='min'){ADM.min=+v;page('admin');return;}
+  if(op==='on')netSend({t:'adm',op:'on',ev:v,min:ADM.min});
+  else if(op==='off')netSend({t:'adm',op:'off',ev:v});
+  else if(op==='alloff')netSend({t:'adm',op:'alloff'});
+  else if(op==='gift')netSend({t:'adm',op:'gift',amount:+v});
 }
 /* ---------- батл ---------- */
 const BOTS=[['Бот Гена',270,15,'cowboy'],['Бот Машка',200,25,'pink'],['Бот Жора',140,40,'night']];
@@ -1301,7 +1339,7 @@ function nextWorld(){
 function results(){
   if(B){battleResults();return;}
   state='result';joy.hidden=true;$('dist').hidden=true;
-  const dist=Math.floor(G.d),m=mult(),dice=1+Math.floor(Math.random()*6),bon=Math.floor(G.coins),earned=Math.floor(dist*.45*m*(1+dice*.1))+bon;
+  const dist=Math.floor(G.d),m=mult(),dice=1+Math.floor(Math.random()*6),bon=Math.floor(G.coins),earned=(Math.floor(dist*.45*m*(1+dice*.1))+bon)*(evOn('coins')?5:1);
   const rec=dist>S.best;
   S.coins+=earned;S.runs++;S.best=Math.max(S.best,dist);S.far=Math.max(S.far,dist);S.chickAll+=G.chick;
   prog('fly',dist,true);prog('runs',1);prog('chick',G.chick);prog('roll',G.rolls);
@@ -1321,7 +1359,7 @@ const esc=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const rid=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>'abcdefghijklmnopqrstuvwxyz0123456789'[b%36]).join('');
 if(!S.uid){S.uid=rid(20);S.ukey=rid(40);S.nick='Корова-'+rid(3).toUpperCase();save();}
 const netSend=m=>{if(N.ws&&N.ws.readyState===1)N.ws.send(JSON.stringify(m));};
-const netWanted=()=>!N.off&&((state==='page'&&(tab==='online'||tab==='profile'||tab==='top'))||(B&&B.net)||N.wait);
+const netWanted=()=>!N.off&&((state==='page'&&(tab==='online'||tab==='profile'||tab==='top'||tab==='admin'||tab==='settings'))||(B&&B.net)||N.wait);
 function connect(){
   if(N.ws)return;N.off=false;
   let ws;try{ws=new WebSocket(SERVER.replace(/^http/,'ws')+'/ws');}catch(e){N.err='blocked';netRender();return;}
@@ -1336,14 +1374,15 @@ function reconnect(){const w=N.ws;N.ws=null;N.ok=false;N.tries=0;N.err='';N.off=
 setInterval(()=>netSend({t:'ping'}),20000);
 function netRender(){
   if(state==='page'&&tab==='top'){page('top');return;}
+  if(state==='page'&&(tab==='admin'||tab==='settings')){page(tab);return;}
   if(state==='page'&&tab==='profile'){const e=document.activeElement;if(!e||(e.id!=='nick'&&e.id!=='country'))page('profile');return;}
   if(state==='page'&&tab==='online'){const i=$('code'),v=i?i.value:'';page('online');if(v&&$('code'))$('code').value=v;}}
 function netMessage(m){
   switch(m.t){
-    case 'hello':N.ok=true;N.tries=0;N.err='';N.me=m.me;N.online=m.online;
+    case 'hello':N.ok=true;N.tries=0;N.err='';N.me=m.me;N.online=m.online;N.admin=!!m.admin;S.isAdmin=m.admin?1:0;
       if(m.me.reg){S.nick=m.me.name;S.reg=1;}else S.reg=0;
       if(!S.country&&COUNTRIES[m.cc])S.country=m.cc;save();sendPhoto();break;
-    case 'reg':N.regWait=false;if(m.ok){if(N.renWait){S.gems-=50;N.renaming=false;}N.renWait=false;N.me=m.me;S.nick=m.me.name;S.reg=1;N.regErr='';save();flash('НИК ТВОЙ!');sfx(880,.5,'triangle',.2,1760);}else{N.renWait=false;N.regErr=m.m;}
+    case 'reg':N.regWait=false;if(m.ok){N.admin=!!m.admin;S.isAdmin=m.admin?1:0;if(N.renWait){S.gems-=50;N.renaming=false;}N.renWait=false;N.me=m.me;S.nick=m.me.name;S.reg=1;N.regErr='';save();flash('НИК ТВОЙ!');sfx(880,.5,'triangle',.2,1760);}else{N.renWait=false;N.regErr=m.m;}
       if(document.activeElement)document.activeElement.blur();break;
     case 'pong':N.online=m.online;return;
     case 'idle':N.wait=null;break;
@@ -1352,6 +1391,7 @@ function netMessage(m){
     case 'top':N.top=m;N.topAsked=false;N.me=m.me;break;
     case 'photos':for(const id in m.map)AVA[id]=m.map[id];break;
     case 'player':N.view=m.player;break;
+    case 'ev':evApply(m);break;
     case 'photoOk':if(N.me)N.me.pv=m.pv;return;
     case 'replaced':N.off=true;N.err='Игра открыта в другом месте.';break;
     case 'denied':N.off=true;N.err='Сервер не узнал этот телефон.';break;
@@ -1477,7 +1517,7 @@ function pirateToken(){
   flash('☠️ ПИРАТСКИЙ ЖЕТОН! В МАГАЗИНЕ ВСЁ БЕСПЛАТНО 30 МИН');
 }
 function buy(k){
-  const it=SHOP[k],cost=S.pirate>Date.now()?0:it&&it[1];if(!it||S.coins<cost)return;
+  const it=SHOP[k],cost=shopFree()?0:it&&it[1];if(!it||S.coins<cost)return;
   if(k==='alarm'&&S.sleep<=Date.now()){flash('КОРОВА НЕ СПИТ');return;}
   S.coins-=cost;
   if(k==='alarm')S.sleep=Date.now()+(S.sleep-Date.now())/2;
@@ -1694,6 +1734,7 @@ ui.addEventListener('click',e=>{
   if(a==='pen'){penScreen();return;}
   if(a==='p'){if(k==='top'){N.top=null;N.topAsked=false;N.view=null;N.viewId=null;}page(k);return;}
   if(a==='cz'){coopAct(k);return;}
+  if(a==='ad'){adminAct(k);return;}
   if(a==='cb'||a==='cu'){calfAct(a,k);return;}
   if(a==='revive'){revive();return;}
   if(a==='battle'){startBattle(k);return;}
