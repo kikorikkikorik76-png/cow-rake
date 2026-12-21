@@ -104,6 +104,17 @@ button.prow div{flex:1;min-width:0}button.prow p{margin:2px 0 0;font-size:12px;o
 .eggs button.open{animation:eop .6s ease both;font-size:30px;line-height:1.1}
 @keyframes egw{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}@keyframes eop{0%{transform:scale(1) rotate(0)}40%{transform:scale(1.3) rotate(18deg)}100%{transform:scale(1) rotate(0)}}
 #evbar{position:absolute;left:0;right:0;top:0;z-index:9;text-align:center;font:400 10px/15px var(--display);color:#fff;background:linear-gradient(90deg,#ff3d77,#ffb800,#2ecc71,#2e9bff,#b84dff);text-shadow:0 1px 2px #000;pointer-events:none;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#gcow{position:absolute;left:50%;bottom:0;width:96%;max-width:560px;z-index:9;pointer-events:none;transform:translate(-50%,110%);animation:gcow 6.5s ease forwards}
+#gcow svg{width:100%;display:block;overflow:visible;filter:drop-shadow(0 8px 10px #0009)}
+#gcow b{position:absolute;left:0;right:0;top:-34px;text-align:center;font:400 54px var(--display);color:#fff;-webkit-text-stroke:2px #5a2d0c;text-shadow:0 5px 0 #5a2d0c;animation:vpop .6s .6s cubic-bezier(.2,1.7,.4,1) both}
+@keyframes gcow{0%{transform:translate(-50%,110%)}14%{transform:translate(-50%,0) scale(1.06)}20%{transform:translate(-50%,0) scale(1)}30%{transform:translate(-50%,-2%) rotate(-1.5deg)}42%{transform:translate(-50%,0) rotate(1.5deg)}54%{transform:translate(-50%,-2%) rotate(-1.5deg)}66%{transform:translate(-50%,0) rotate(1.5deg)}86%{transform:translate(-50%,0)}100%{transform:translate(-50%,112%)}}
+#gcow .eyes{animation:blink2 2s infinite}@keyframes blink2{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.shk{animation:shk .12s linear 28}@keyframes shk{0%{transform:translate(0,0)}25%{transform:translate(-7px,5px)}50%{transform:translate(6px,-6px)}75%{transform:translate(-5px,-4px)}100%{transform:translate(0,0)}}
+.disco{animation:disco 5s linear}@keyframes disco{0%{filter:hue-rotate(0)}100%{filter:hue-rotate(720deg) saturate(1.6)}}
+#admsg{position:absolute;left:10px;right:10px;top:38px;z-index:10;pointer-events:none;text-align:center;font:400 26px/1.15 var(--display);color:#fff;background:linear-gradient(#b8541c,#7a3410);border:4px solid var(--gold);border-radius:16px;padding:14px 12px;text-shadow:0 3px 0 #000a;box-shadow:0 8px 0 #0007;animation:adin 6s ease forwards}
+#admsg small{display:block;font-size:12px;color:var(--gold);margin-bottom:4px}
+@keyframes adin{0%{transform:translateY(-140%) scale(.8)}8%{transform:translateY(0) scale(1.06)}12%{transform:translateY(0) scale(1)}90%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-30%)}}
+#admin_txt{width:100%;box-sizing:border-box;margin:6px 0;padding:10px;font:400 15px var(--body);border-radius:10px;border:3px solid var(--gold);background:#fff7dd;color:#3a1c05}
 #fps{position:absolute;left:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:5;font:700 13px monospace;color:#7CFF6B;background:rgba(0,0,0,.55);padding:3px 7px;border-radius:6px;pointer-events:none}
 #flash.on{animation:pop 1.2s ease-out}
 @keyframes pop{0%{opacity:0;transform:scale(.5)}15%{opacity:1;transform:scale(1.15)}75%{opacity:1;transform:scale(1)}100%{opacity:0}}
@@ -277,7 +288,7 @@ function location(n){const i=clamp(n-1,0,LOCS.length-1),endless=i===LOCS.length-
   return Object.assign({grav:1,i,endless,goal:endless?Infinity:Math.round(900*Math.pow(1.1,i))},LOCS[i]);}
 let W,B=null; /* B: профиль текущего батла, нигде не сохраняется */
 const R=()=>B||S;
-const DEF={bt:{wins:0,losses:0,points:1000,best:0,p1:0,p2:0},world:1,topLvl:1,full:50,fedAt:0,milk:0,milkAt:0,wheel:'',freeAt:0,boost:{},coins:0,gems:2,cow:1,sling:1,inc:1,lvl:1,food:0,sleep:0,free:0,best:0,runs:0,wins:0,eaten:0,chests:0,opened:0,league:1,skin:'classic',skins:['classic'],items:[],eq:{},quests:null,qdone:0,day:'',streak:0,sound:1,vib:1,inv:0,hq:1,milkDay:'',milkN:0,liters:0,litersAll:0,buckets:0,ultaUntil:0,moos:0,chickAll:0,far:0,ach:[],uid:'',ukey:'',nick:'',netWins:0,netLosses:0,reg:0,photo:'',country:'',v:1,maxW:1,ws:{},pirate:0,gfx:2,dist:3,music:1,fps:0,calves:[],calfT:0,calfFrac:0,coop:{xp:0,bets:0,wins:0,streak:0,best:0,day:''},photoUp:'',isAdmin:0,giftSeen:''};
+const DEF={bt:{wins:0,losses:0,points:1000,best:0,p1:0,p2:0},world:1,topLvl:1,full:50,fedAt:0,milk:0,milkAt:0,wheel:'',freeAt:0,boost:{},coins:0,gems:2,cow:1,sling:1,inc:1,lvl:1,food:0,sleep:0,free:0,best:0,runs:0,wins:0,eaten:0,chests:0,opened:0,league:1,skin:'classic',skins:['classic'],items:[],eq:{},quests:null,qdone:0,day:'',streak:0,sound:1,vib:1,inv:0,hq:1,milkDay:'',milkN:0,liters:0,litersAll:0,buckets:0,ultaUntil:0,moos:0,chickAll:0,far:0,ach:[],uid:'',ukey:'',nick:'',netWins:0,netLosses:0,reg:0,photo:'',country:'',v:1,maxW:1,ws:{},pirate:0,gfx:2,dist:3,music:1,fps:0,calves:[],calfT:0,calfFrac:0,coop:{xp:0,bets:0,wins:0,streak:0,best:0,day:''},photoUp:'',isAdmin:0,giftSeen:'',fxLast:0};
 let S=JSON.parse(JSON.stringify(DEF));
 try{const d=JSON.parse(localStorage.getItem('cowSave4'));if(d){Object.assign(S,d);if(!d.v){if(S.world>=5)S.world+=4;S.maxW=S.world;}}
   else{const o=JSON.parse(localStorage.getItem('cowSave3'));if(o){S.coins=o.coins||0;S.skins=o.skins||S.skins;S.skin=o.skin||'classic';}}}catch(e){}
@@ -940,7 +951,7 @@ function victoryFx(sub){
   try{burst(hero.position.x,hero.position.y+1,0,0xffd23f,60,10);}catch(e){}
   setTimeout(()=>d.remove(),3800);
 }
-function coinRain(n){const L=$('calfLayer');if(!L)return;for(let i=0;i<n;i++){const c=document.createElement('i');c.className='cn';c.textContent='🪙';c.style.left=(Math.random()*95).toFixed(1)+'%';c.style.animationDuration=(1.4+Math.random()*1.4).toFixed(2)+'s';c.style.animationDelay=(Math.random()*.7).toFixed(2)+'s';L.appendChild(c);setTimeout(()=>c.remove(),3400);}}
+function coinRain(n,em){const L=$('calfLayer');if(!L)return;for(let i=0;i<n;i++){const c=document.createElement('i');c.className='cn';c.textContent=em||'🪙';c.style.left=(Math.random()*95).toFixed(1)+'%';c.style.animationDuration=(1.4+Math.random()*1.4).toFixed(2)+'s';c.style.animationDelay=(Math.random()*.7).toFixed(2)+'s';L.appendChild(c);setTimeout(()=>c.remove(),3400);}}
 /* ---------- Курятник (игровые монеты, за деньги не купить) ---------- */
 const CZ_RANKS=['Цыплёнок','Наседка','Петух','Золотой петух','Король курятника'],CZ_XP=[0,3000,30000,300000,3e6,1e15];
 const CZ={bet:100,busy:false,game:'rou',hist:[],rot:0,msg:'',win:false,reels:[0,1,2],eggs:null};
@@ -1036,12 +1047,31 @@ const shopFree=()=>S.pirate>Date.now()||evOn('shop');
 function evApply(m){
   EV={};for(const e of m.ev||[])EV[e.id]=Date.now()+e.left*1000;
   if(m.gift&&S.giftSeen!==m.gift.id){S.giftSeen=m.gift.id;S.coins+=m.gift.amount;save();flash('🎁 ПОДАРОК ОТ АДМИНА +'+fmt(m.gift.amount));coinRain(40);coinSnd();walletRefresh();}
+  for(const f of (m.fx||[]).slice().sort((a,b)=>a.id-b.id)){if(+f.id>(S.fxLast||0)&&f.left>0){S.fxLast=+f.id;save();fxPlay(f);}}
   evBar();
+}
+function bigCowSvg(){return '<svg viewBox="-30 0 260 190"><g class="wl"><rect x="-10" y="95" width="70" height="9" fill="#a8702f"/><rect x="-30" y="55" width="12" height="90" rx="3" fill="#6b7580"/><rect x="-44" y="62" width="16" height="8" fill="#6b7580"/><rect x="-44" y="95" width="16" height="8" fill="#6b7580"/><rect x="-44" y="128" width="16" height="8" fill="#6b7580"/></g>'+
+ '<g class="wr"><rect x="140" y="95" width="70" height="9" fill="#a8702f"/><rect x="218" y="55" width="12" height="90" rx="3" fill="#6b7580"/><rect x="228" y="62" width="16" height="8" fill="#6b7580"/><rect x="228" y="95" width="16" height="8" fill="#6b7580"/><rect x="228" y="128" width="16" height="8" fill="#6b7580"/></g>'+
+ '<ellipse cx="100" cy="140" rx="68" ry="46" fill="#fff"/><ellipse cx="60" cy="130" rx="22" ry="16" fill="#222"/><ellipse cx="146" cy="150" rx="20" ry="14" fill="#222"/>'+
+ '<ellipse cx="100" cy="72" rx="52" ry="48" fill="#fff"/><ellipse cx="52" cy="46" rx="22" ry="11" transform="rotate(-25 52 46)" fill="#222"/><ellipse cx="148" cy="46" rx="22" ry="11" transform="rotate(25 148 46)" fill="#222"/>'+
+ '<path d="M66 32 L54 4 L84 24Z M134 32 L146 4 L116 24Z" fill="#f3e3b3" stroke="#a8702f" stroke-width="2"/><ellipse cx="100" cy="42" rx="16" ry="12" fill="#222"/>'+
+ '<g class="eyes"><circle cx="72" cy="66" r="17" fill="#fff" stroke="#222" stroke-width="3"/><circle cx="128" cy="68" r="14" fill="#fff" stroke="#222" stroke-width="3"/><circle cx="76" cy="70" r="7" fill="#111"/><circle cx="124" cy="72" r="6" fill="#111"/></g>'+
+ '<ellipse cx="100" cy="102" rx="30" ry="20" fill="#ff9db8" stroke="#d9608a" stroke-width="3"/><ellipse cx="90" cy="102" rx="5" ry="7" fill="#b03a66"/><ellipse cx="110" cy="102" rx="5" ry="7" fill="#b03a66"/>'+
+ '<rect x="60" y="120" width="80" height="9" rx="4" fill="#d33a2c"/><circle cx="100" cy="138" r="13" fill="#ffc92e" stroke="#b8860b" stroke-width="2"/><circle cx="100" cy="146" r="3" fill="#333"/></svg>';}
+function fxPlay(f){
+  const k=f.kind;
+  if(k==='text'||f.text){const old=$('admsg');if(old)old.remove();const d=document.createElement('div');d.id='admsg';const sm=document.createElement('small');sm.textContent='📢 СООБЩЕНИЕ ОТ АДМИНА';d.appendChild(sm);d.appendChild(document.createTextNode(f.text||''));root.appendChild(d);[784,988,1175].forEach((fr,i)=>sfx(fr,.25,'triangle',.14,0,i*.12));buzz(80);setTimeout(()=>d.remove(),6200);}
+  if(k==='cow'){const old=$('gcow');if(old)old.remove();const d=document.createElement('div');d.id='gcow';d.innerHTML='<b>МУУУУ!</b>'+bigCowSvg();root.appendChild(d);[0,.9,1.8].forEach(t=>setTimeout(()=>moo(1),t*1000));sfx(70,1.2,'sawtooth',.2,40,.5);root.classList.add('shk');setTimeout(()=>root.classList.remove('shk'),1800);setTimeout(()=>d.remove(),6600);}
+  if(k==='shake'){root.classList.add('shk');sfx(60,3,'sawtooth',.25,35);buzz(400);setTimeout(()=>root.classList.remove('shk'),3500);}
+  if(k==='disco'){root.classList.add('disco');[523,659,784,659].forEach((fr,i)=>sfx(fr,.2,'square',.1,0,i*.25));setTimeout(()=>root.classList.remove('disco'),5200);}
+  if(k==='cows'){coinRain(40,'🐄');moo(.8);}
+  if(k==='fire'){coinRain(40,'🎆');[400,600,900,1300].forEach((fr,i)=>sfx(fr,.3,'sawtooth',.1,fr*2,i*.2));}
+  if(k==='confetti')victoryFx('🎉 ПРАЗДНИК!');
 }
 function evBar(){const e=$('evbar');if(!e)return;const now=Date.now(),a=Object.keys(EV).filter(k=>EV[k]>now&&EVN[k]).map(k=>EVN[k]+' '+clockStr((EV[k]-now)/1000));e.hidden=!a.length;if(a.length)e.textContent='🎉 СОБЫТИЕ: '+a.join(' · ');}
 setInterval(evBar,1000);
 function evPoll(){if(document.hidden)return;fetch(SERVER+'/ev',{cache:'no-store'}).then(r=>r.json()).then(evApply).catch(()=>{});}
-setTimeout(evPoll,2500);setInterval(evPoll,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)evPoll();});
+setTimeout(evPoll,2500);setInterval(evPoll,10000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)evPoll();});
 const ADM={min:5};
 function adminPage(){
   if(!N.ws&&!N.off&&!N.err){setTimeout(connect);}
@@ -1052,6 +1082,9 @@ function adminPage(){
     '<div class="chips">'+[1,5,30,60].map(m=>btn('ad:min_'+m,m+' мин',ADM.min===m?'green':'')).join('')+'</div>'+
     Object.keys(EVN).map(k=>{const on=EV[k]>now;return item(EVN[k],on?'Идёт ещё '+clockStr((EV[k]-now)/1000):'Выключено',on?btn('ad:off_'+k,'ВЫКЛ','red'):btn('ad:on_'+k,'ВКЛ','green'));}).join('')+
     item('🎁 Подарок всем','Каждый онлайн игрок один раз получит монеты',btn('ad:gift_1000','1K')+btn('ad:gift_100000','100K')+btn('ad:gift_10000000','10M'))+
+    '<p style="text-align:center;font-size:12px;margin:10px 0 0">📢 Сообщение всем (появится у каждого игрока):</p><input id="admin_txt" maxlength="80" placeholder="Привет!" value="'+esc(ADM.txt||'')+'">'+
+    btn('ad:fx_text','📢 ОТПРАВИТЬ ТЕКСТ','green')+btn('ad:fx_cowtext','🐄 ТЕКСТ + ОГРОМНАЯ КОРОВА','green')+
+    item('Анимации для всех','Один раз у каждого, кто в игре',btn('ad:fx_cow','🐄 КОРОВА')+btn('ad:fx_shake','🌋 ТРЯСКА')+btn('ad:fx_disco','🪩 ДИСКО')+btn('ad:fx_cows','🐮 ДОЖДЬ КОРОВ')+btn('ad:fx_fire','🎆 САЛЮТ')+btn('ad:fx_confetti','🎉 ПРАЗДНИК'))+
     btn('ad:alloff','ВЫКЛЮЧИТЬ ВСЁ','red')];
 }
 function adminAct(k){
@@ -1061,6 +1094,10 @@ function adminAct(k){
   else if(op==='off')netSend({t:'adm',op:'off',ev:v});
   else if(op==='alloff')netSend({t:'adm',op:'alloff'});
   else if(op==='gift')netSend({t:'adm',op:'gift',amount:+v});
+  else if(op==='fx'){const t=($('admin_txt')||{}).value||'';ADM.txt=t;
+    if(v==='text'){if(!t.trim()){flash('НАПИШИ ТЕКСТ');return;}netSend({t:'adm',op:'fx',kind:'text',text:t});flash('ОТПРАВЛЕНО');}
+    else if(v==='cowtext'){netSend({t:'adm',op:'fx',kind:'cow',text:t});flash('ОТПРАВЛЕНО');}
+    else{netSend({t:'adm',op:'fx',kind:v,text:''});flash('ЗАПУЩЕНО');}}
 }
 /* ---------- батл ---------- */
 const BOTS=[['Бот Гена',270,15,'cowboy'],['Бот Машка',200,25,'pink'],['Бот Жора',140,40,'night']];

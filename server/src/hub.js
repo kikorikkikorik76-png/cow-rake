@@ -10,6 +10,7 @@ const MAX_MATCH = 15 * 60000;
 /* Админ: игрок с этим ником (ник уникален и защищён ключом телефона). Меняется здесь. */
 const ADMIN_NICK = 'Абобус228';
 const EVENTS = ['green', 'jackpot', 'egg', 'calves', 'coins', 'shop'];
+const FX = ['text', 'cow', 'shake', 'disco', 'cows', 'confetti', 'fire'];
 const CORS = {'access-control-allow-origin': '*', 'content-type': 'application/json', 'cache-control': 'no-store'};
 
 const hex = buf => Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, '0')).join('');
@@ -34,6 +35,7 @@ export class Hub {
     this.pushT = null;
     this.ev = new Map();       // id события -> до какого времени (мс)
     this.gift = null;          // {id, amount, until}
+    this.fxs = [];             // разовые эффекты от админа {id, kind, text, until}
     this.nicks = new Map();    // ключ занятого ника -> id
     ctx.blockConcurrencyWhile(async () => {
       const saved = await this.storage.get('ev');
@@ -61,7 +63,8 @@ export class Hub {
     const now = Date.now(), ev = [];
     for (const [id, until] of this.ev) if (until > now) ev.push({id, left: Math.ceil((until - now) / 1000)});
     const g = this.gift && this.gift.until > now ? {id: this.gift.id, amount: this.gift.amount, left: Math.ceil((this.gift.until - now) / 1000)} : null;
-    return {t: 'ev', ev, gift: g};
+    this.fxs = this.fxs.filter(f => f.until > now);
+    return {t: 'ev', ev, gift: g, fx: this.fxs.map(f => ({id: f.id, kind: f.kind, text: f.text, left: Math.ceil((f.until - now) / 1000)}))};
   }
   evSave() { this.storage.put('ev', {ev: [...this.ev], gift: this.gift}); }
   admin(id, msg) {
@@ -69,7 +72,12 @@ export class Hub {
     const now = Date.now(), name = String(msg.ev || '');
     if (msg.op === 'on' && EVENTS.includes(name)) this.ev.set(name, now + Math.max(1, Math.min(1440, +msg.min || 1)) * 60000);
     else if (msg.op === 'off') this.ev.delete(name);
-    else if (msg.op === 'alloff') { this.ev.clear(); this.gift = null; }
+    else if (msg.op === 'alloff') { this.ev.clear(); this.gift = null; this.fxs = []; }
+    else if (msg.op === 'fx' && FX.includes(String(msg.kind))) {
+      const text = String(msg.text || '').replace(/[<>]/g, '').slice(0, 80);
+      this.fxs.push({id: now, kind: String(msg.kind), text, until: now + 60000});
+      this.fxs = this.fxs.slice(-6);
+    }
     else if (msg.op === 'gift') this.gift = {id: String(now), amount: Math.max(1, Math.min(1e9, Math.floor(+msg.amount) || 0)), until: now + 10 * 60000};
     else return;
     this.evSave();
